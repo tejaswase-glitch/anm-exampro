@@ -13,6 +13,7 @@ $("authForm").addEventListener("submit",async(e)=>{e.preventDefault();$("submitB
 async function showDashboard(user){
  $("authForm").classList.add("hidden");$("dashboard").classList.remove("hidden");
  const {data:profile,error}=await supabase.from("profiles").select("full_name,role,is_approved").eq("id",user.id).maybeSingle();
+ document.body.classList.toggle("admin-mode",!error&&profile?.role==="admin");
  if(error||!profile){$("dashboard").innerHTML="<h2>Account profile unavailable</h2><p>Please contact the administrator.</p><button class='primary' id='logout'>Logout</button>";}
  else if(profile.role==="admin"){renderAdminDashboard(user,profile);}
  else if(profile.role==="student"){renderStudentDashboard(user,profile);} else {$("dashboard").innerHTML="<h2>Welcome, "+escapeText(profile.full_name||"Teacher")+"</h2><p>Signed in as <strong>"+escapeText(profile.role)+"</strong>.</p><p>Teacher workspace is being prepared.</p><button class='primary' id='logout'>Logout</button>";}
