@@ -310,3 +310,18 @@ body.admin-mode .admin-quick-grid button span{font-size:15px}
  body.admin-mode .admin-quick-grid button{min-height:68px;padding:10px;gap:7px}
  body.admin-mode .admin-quick-grid button span{font-size:12px}
 }
+
+
+/* Admin-only screen: show the control centre immediately, without public landing/auth chrome. */
+body.admin-mode .topbar,
+body.admin-mode .welcome,
+body.admin-mode main.container > .auth-card:not(#dashboard),
+body.admin-mode footer{display:none!important}
+body.admin-mode main.container{width:100%;max-width:none;margin:0 auto;padding:10px 10px 24px}
+body.admin-mode #dashboard{display:block!important;width:100%;max-width:none;margin:0 auto;padding:clamp(20px,4vw,38px);border-radius:24px}
+body.admin-mode .admin-head-clean{min-height:130px;padding:clamp(22px,4vw,38px);gap:18px}
+body.admin-mode .admin-head-clean h2{font-size:clamp(32px,5vw,44px)}
+body.admin-mode .admin-head-clean .admin-eyebrow{font-size:13px!important}
+body.admin-mode .admin-head-clean p{font-size:17px}
+body.admin-mode .admin-overview-intro h3{font-size:clamp(28px,4vw,36px)}
+@media(max-width:520px){body.admin-mode main.container{padding:6px 6px 20px}body.admin-mode #dashboard{padding:15px;border-radius:20px}body.admin-mode .admin-head-clean{min-height:122px;padding:20px 15px}body.admin-mode .admin-head-clean h2{font-size:32px}body.admin-mode .admin-head-clean p{font-size:15px}}
