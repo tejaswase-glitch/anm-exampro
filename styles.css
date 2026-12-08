@@ -365,3 +365,53 @@ body.admin-mode .admin-overview-intro h3{font-size:clamp(28px,4vw,36px)}
  .student-primary-action button strong{font-size:19px}
  .student-stat-grid .admin-stat{min-height:108px}
 }
+
+
+/* Student live mock-test experience */
+.student-start-test{display:block;width:100%;min-height:50px;margin-top:13px;border:0;border-radius:14px;background:linear-gradient(110deg,#4e46ed,#8b5be0);color:#fff;font-size:16px;font-weight:900;box-shadow:0 7px 17px #4e46ed25}
+.student-exam-loading,.student-exam-error{padding:24px;border-radius:18px;background:#faf7ff;color:#4b3470;text-align:center;line-height:1.6}
+.student-exam-error strong{font-size:19px}.student-exam-error p{overflow-wrap:anywhere}
+.student-exam-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.student-exam-back,.student-exam-secondary{min-height:44px;padding:10px 14px;border:1px solid #ded2ef;border-radius:12px;background:#fff;color:#5930a8;font-size:13px;font-weight:850}
+.student-exam-timer{min-width:82px;padding:10px 14px;border-radius:13px;background:#e9e2ff;color:#4e2a9b;font-size:20px;font-weight:950;text-align:center;font-variant-numeric:tabular-nums}
+.student-exam-timer.urgent{background:#fff0e8;color:#bd4b24}
+.student-exam-title{padding:18px;border-radius:18px;background:linear-gradient(120deg,#321064,#6840b5);color:#fff}
+.student-exam-title>span,.student-exam-complete>span{font-size:10px;font-weight:950;letter-spacing:1.4px;color:#e6d8ff}
+.student-exam-title h2{margin:8px 0;font-size:23px;color:#fff}
+.student-exam-title p{margin:0;color:#eee5ff;font-size:13px}
+.student-exam-progress{height:8px;margin:15px 0;border-radius:20px;background:#eee8f7;overflow:hidden}
+.student-exam-progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#4e46ed,#8b5be0)}
+.student-exam-tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:12px 0}
+.student-exam-language{min-height:37px;padding:8px 12px;border:1px solid #e3d8f2;border-radius:10px;background:#fff;color:#5930a8;font-size:12px;font-weight:850}
+.student-exam-language.active{background:#5930a8;border-color:#5930a8;color:#fff}
+.student-exam-answered{margin-left:auto;color:#756887;font-size:12px;font-weight:800}
+.student-live-question{padding:19px 15px;border:1px solid #e7def2;border-radius:18px;background:#fff;box-shadow:0 7px 22px #3210640b}
+.student-live-qno{display:flex;justify-content:space-between;gap:10px;color:#8b5be0;font-size:10px;font-weight:950;letter-spacing:1px}
+.student-live-qno span{color:#756887;letter-spacing:0}
+.student-live-question h3{margin:14px 0 18px;color:#321064;font-size:19px;line-height:1.55;overflow-wrap:anywhere}
+.student-live-options{display:grid;gap:10px}
+.student-live-option{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:12px;border:1.5px solid #e6def1;border-radius:14px;background:#fff;color:#45345b;text-align:left}
+.student-live-option>span{display:grid;width:32px;height:32px;flex:0 0 32px;place-items:center;border-radius:10px;background:#f0eaff;color:#5930a8;font-weight:950}
+.student-live-option strong{font-size:14px;line-height:1.45}
+.student-live-option.selected{border-color:#6c4bd1;background:#f5f0ff;box-shadow:0 0 0 2px #6c4bd11a}
+.student-live-option.selected>span{background:#5930a8;color:#fff}
+.student-live-answer-label{display:block;margin:12px 0 8px;color:#5930a8;font-size:13px;font-weight:900}
+.student-live-question textarea{width:100%;min-height:210px;padding:13px;border:1.5px solid #e3d8f2;border-radius:13px;resize:vertical;font:inherit;font-size:15px;line-height:1.6;color:#34204c}
+.student-exam-navigation{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0 10px}
+.student-exam-navigation button,.student-exam-next,.student-exam-submit{min-height:49px;border-radius:13px;font-size:14px;font-weight:900}
+.student-exam-navigation button:disabled{opacity:.4}
+.student-exam-next{border:0;background:linear-gradient(110deg,#4e46ed,#8b5be0);color:#fff}
+.student-exam-submit{width:100%;border:1px solid #efb8c4;background:#fff1f4;color:#b52e49}
+.student-exam-submit:disabled{opacity:.65}
+.student-exam-footnote{margin:12px 2px;color:#82758f;font-size:11px;line-height:1.5;text-align:center}
+.student-exam-complete{display:grid;justify-items:center;gap:12px;padding:28px 18px;border:1px solid #e6ddf1;border-radius:20px;background:linear-gradient(145deg,#fff,#faf7ff);text-align:center}
+.student-exam-complete-icon{display:grid;width:62px;height:62px;place-items:center;border-radius:50%;background:#e4f7ed;color:#23824e;font-size:34px;font-weight:950}
+.student-exam-complete>span{color:#7c55bf}
+.student-exam-complete h2{margin:0;color:#321064;font-size:28px}
+.student-exam-complete p{margin:0;color:#756887;font-size:14px;line-height:1.55}
+.student-exam-score{display:grid;gap:5px;min-width:145px;margin:8px 0;padding:15px 24px;border-radius:16px;background:#eee8ff;color:#5930a8}
+.student-exam-score small{font-size:10px;font-weight:950;letter-spacing:1px}
+.student-exam-score strong{font-size:30px}
+.student-theory-pending{max-width:340px}
+.student-exam-complete .student-exam-next{width:100%;margin-top:8px}
+@media(max-width:520px){.student-live-question{padding:16px 12px}.student-live-question h3{font-size:17px}.student-exam-title h2{font-size:21px}.student-live-option{min-height:55px}.student-exam-answered{width:100%;margin-left:0}}
