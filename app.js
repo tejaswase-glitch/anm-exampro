@@ -15,9 +15,34 @@ async function showDashboard(user){
  const {data:profile,error}=await supabase.from("profiles").select("full_name,role,is_approved").eq("id",user.id).maybeSingle();
  if(error||!profile){$("dashboard").innerHTML="<h2>Account profile unavailable</h2><p>Please contact the administrator.</p><button class='primary' id='logout'>Logout</button>";}
  else if(profile.role==="admin"){renderAdminDashboard(user,profile);}
- else {$("dashboard").innerHTML="<h2>Welcome, "+escapeText(profile.full_name||"Learner")+"</h2><p>Signed in as <strong>"+escapeText(profile.role)+"</strong>.</p>"+(profile.role==="teacher"?"<p>Teacher workspace is being prepared.</p>":"<p>Your student account is active. Exam and practice features are being prepared.</p>")+"<button class='primary' id='logout'>Logout</button>";}
+ else if(profile.role==="student"){renderStudentDashboard(user,profile);} else {$("dashboard").innerHTML="<h2>Welcome, "+escapeText(profile.full_name||"Teacher")+"</h2><p>Signed in as <strong>"+escapeText(profile.role)+"</strong>.</p><p>Teacher workspace is being prepared.</p><button class='primary' id='logout'>Logout</button>";}
  const logout=$("logout");if(logout)logout.addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
 }
+
+function renderStudentDashboard(user,profile){
+ const key="anm-theory-draft-"+user.id;
+ $("dashboard").innerHTML='<div class="student-head"><div><p class="admin-eyebrow">STUDENT WORKSPACE</p><h2>Welcome, '+escapeText(profile.full_name||"Student")+'</h2><p>Marathi and English theory writing practice</p></div><button class="logout-small" id="logout" type="button">Logout</button></div><section class="theory-card"><div class="theory-top"><span class="theory-tag">THEORY WRITING PRACTICE</span><span class="saved-chip" id="draftSaved">Draft ready</span></div><label class="theory-label" for="theoryLanguage">Answer language</label><select id="theoryLanguage" class="theory-control"><option value="mr">मराठी</option><option value="en">English</option></select><label class="theory-label" for="theoryMarks">Question marks</label><select id="theoryMarks" class="theory-control"><option value="5">5 marks</option><option value="10">10 marks</option><option value="15">15 marks</option></select><div class="page-target" id="pageTarget"></div><label class="theory-label" for="theoryAnswer">Your answer / तुमचे उत्तर</label><textarea id="theoryAnswer" class="theory-answer" rows="12" placeholder="येथे तुमचे उत्तर मराठीत लिहा..."></textarea><div class="page-stats"><div><strong id="wordCount">0</strong><span>Words / शब्द</span></div><div><strong id="pageEstimate">0.0</strong><span>A4 pages / पाने</span></div><div><strong id="targetStatus">—</strong><span>Progress / प्रगती</span></div></div><p class="theory-note">A4 estimate: about 200 Marathi words or 250 English words per page.</p><p class="draft-note">Draft is saved on this device only. It is not submitted to your teacher yet.</p></section>';
+ const answer=$("theoryAnswer"),marks=$("theoryMarks"),lang=$("theoryLanguage");
+ try{answer.value=localStorage.getItem(key)||"";}catch(e){}
+ function refresh(){
+  const words=answer.value.trim()?answer.value.trim().split(/\s+/u).length:0;
+  const perPage=lang.value==="mr"?200:250;
+  const pages=words/perPage;
+  const targets={"5":[2.5,3],"10":[7,8],"15":[10,12]};
+  const target=targets[marks.value],min=target[0],max=target[1];
+  $("wordCount").textContent=words.toLocaleString();
+  $("pageEstimate").textContent=pages.toFixed(1);
+  $("pageTarget").innerHTML="<strong>Target: "+min+"–"+max+" A4 pages</strong><span>लक्ष्य: "+min+"–"+max+" A4 पाने</span>";
+  $("targetStatus").textContent=pages>=min?"Target reached":Math.round(pages/min*100)+"%";
+  $("targetStatus").classList.toggle("target-reached",pages>=min);
+ }
+ let saveTimer;
+ answer.addEventListener("input",()=>{refresh();$("draftSaved").textContent="Saving…";clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(key,answer.value);$("draftSaved").textContent="Saved on device";}catch(e){$("draftSaved").textContent="Save unavailable";}},350);});
+ marks.addEventListener("change",refresh);
+ lang.addEventListener("change",()=>{answer.placeholder=lang.value==="mr"?"येथे तुमचे उत्तर मराठीत लिहा...":"Type your answer in English here...";refresh();});
+ refresh();
+}
+
 let adminUser=null,selectedSubject=null,selectedExam=null;
 function renderAdminDashboard(user,profile){
  adminUser=user;
