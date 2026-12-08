@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#102b46"><meta name="description" content="ANM ExamPro — Study, Practice, Excel">
+<meta name="theme-color" content="#30105f"><meta name="description" content="ANM ExamPro — Study, Practice, Excel">
 <title>ANM ExamPro</title><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -22,5 +22,9 @@
 <main class="container"><section class="welcome"><p class="eyebrow" data-en="ANM FIRST YEAR" data-mr="एएनएम प्रथम वर्ष">ANM FIRST YEAR</p><h1 data-en="Your nursing exam journey starts here." data-mr="तुमचा नर्सिंग परीक्षेचा प्रवास इथून सुरू होतो.">Your nursing exam journey starts here.</h1><p data-en="Practice nursing exams in English or Marathi." data-mr="इंग्रजी किंवा मराठीमध्ये नर्सिंग परीक्षेचा सराव करा.">Practice nursing exams in English or Marathi.</p></section>
 <section class="auth-card"><div class="tabs"><button id="loginTab" class="tab active" type="button">Login</button><button id="signupTab" class="tab" type="button">Student registration</button></div>
 <form id="authForm"><label id="nameLabel" class="hidden">Full name<input id="fullName" autocomplete="name"></label><label>Email address<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" required minlength="6" autocomplete="current-password"></label><button id="forgotPassword" class="text-button" type="button">Forgot password?</button><label id="rollLabel" class="hidden">Roll number (optional)<input id="rollNumber"></label><button id="submitButton" class="primary" type="submit">Login</button><p id="message" class="message" role="status"></p></form>
-</section><section id="dashboard" class="auth-card hidden"></section></main><footer>ANM ExamPro · Independent learning platform</footer><script type="module" src="./app.js"></script>
+</section><section id="dashboard" class="auth-card hidden"></section></main>
+<div id="exitNotice" class="exit-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exitTitle" aria-describedby="exitDescription" aria-hidden="true">
+<div class="exit-dialog"><div class="exit-symbol" aria-hidden="true">✦</div><p class="exit-kicker">ANM EXAMPRO</p><h2 id="exitTitle">Leaving so soon?</h2><p id="exitDescription">Do you want to exit ANM ExamPro?</p><div class="exit-actions"><button id="stayInApp" class="stay-button" type="button">No, stay here</button><button id="confirmExit" class="exit-button" type="button">Yes, exit</button></div></div>
+</div>
+<footer>ANM ExamPro · Independent learning platform</footer><script type="module" src="./app.js"></script>
 </body></html>
