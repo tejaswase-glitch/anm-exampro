@@ -10,7 +10,90 @@ $("forgotPassword").addEventListener("click",async()=>{const email=$("email").va
 supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){recoveryMode=true;$("authForm").classList.remove("hidden");$("dashboard").classList.add("hidden");$("loginTab").classList.add("hidden");$("signupTab").classList.add("hidden");$("fullName").required=false;$("rollLabel").classList.add("hidden");$("password").value="";$("password").placeholder="Enter your new password";$("password").autocomplete="new-password";$("submitButton").textContent="Save new password";$("forgotPassword").classList.add("hidden");$("message").textContent="Choose a new password for your account.";}});
 $("languageToggle").addEventListener("click",()=>{language=language==="en"?"mr":"en";$("languageToggle").textContent=language==="en"?"मराठी":"English";document.querySelectorAll("[data-en]").forEach(el=>el.textContent=el.dataset[language]);});
 $("authForm").addEventListener("submit",async(e)=>{e.preventDefault();$("submitButton").disabled=true;$("message").textContent="Please wait…";try{const email=$("email").value.trim(),password=$("password").value;if(recoveryMode){const {error}=await supabase.auth.updateUser({password});if(error)throw error;recoveryMode=false;$("message").textContent="Password updated successfully. You can now log in with your new password.";$("password").value="";$("password").placeholder="Password";$("submitButton").textContent="Login";$("loginTab").classList.remove("hidden");$("signupTab").classList.remove("hidden");await supabase.auth.signOut();}else if(mode==="signup"){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:$("fullName").value.trim(),roll_number:$("rollNumber").value.trim()}}});if(error)throw error;$("message").textContent=data.session?"Registration successful. You can now use your account.":"Registration created. If email confirmation is enabled, confirm your email and then log in."; }else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await showDashboard(data.user);}}catch(err){$("message").textContent=err.message||"Something went wrong.";}finally{$("submitButton").disabled=false;}});
-async function showDashboard(user){$("authForm").classList.add("hidden");$("dashboard").classList.remove("hidden");const {data:profile,error}=await supabase.from("profiles").select("full_name,role,is_approved").eq("id",user.id).maybeSingle();if(error||!profile){$("dashboard").innerHTML="<h2>Account profile unavailable</h2><p>Please contact the administrator.</p><button class='primary' id='logout'>Logout</button>";}else{$("dashboard").innerHTML="<h2>Welcome, "+escapeText(profile.full_name||"Learner")+"</h2><p>Signed in as <strong>"+escapeText(profile.role)+"</strong>.</p>"+(profile.role==="admin"?"<p>Administrator access detected. Admin dashboard modules are being prepared.</p>":profile.role==="teacher"?"<p>Teacher workspace is being prepared.</p>":"<p>Your student account is active. Exam and practice features are being prepared.</p>")+"<button class='primary' id='logout'>Logout</button>";}$("logout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});}
+async function showDashboard(user){
+ $("authForm").classList.add("hidden");$("dashboard").classList.remove("hidden");
+ const {data:profile,error}=await supabase.from("profiles").select("full_name,role,is_approved").eq("id",user.id).maybeSingle();
+ if(error||!profile){$("dashboard").innerHTML="<h2>Account profile unavailable</h2><p>Please contact the administrator.</p><button class='primary' id='logout'>Logout</button>";}
+ else if(profile.role==="admin"){renderAdminDashboard(user,profile);}
+ else {$("dashboard").innerHTML="<h2>Welcome, "+escapeText(profile.full_name||"Learner")+"</h2><p>Signed in as <strong>"+escapeText(profile.role)+"</strong>.</p>"+(profile.role==="teacher"?"<p>Teacher workspace is being prepared.</p>":"<p>Your student account is active. Exam and practice features are being prepared.</p>")+"<button class='primary' id='logout'>Logout</button>";}
+ const logout=$("logout");if(logout)logout.addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
+}
+let adminUser=null,selectedSubject=null,selectedExam=null;
+function renderAdminDashboard(user,profile){
+ adminUser=user;
+ $("dashboard").innerHTML='<div class="admin-head"><div><p class="admin-eyebrow">ADMIN CONTROL PANEL</p><h2>Welcome, '+escapeText(profile.full_name||"Administrator")+'</h2><p>Manage ANM subjects and mock tests.</p></div><button class="logout-small" id="logout" type="button">Logout</button></div><section class="admin-panel"><h3>1. Manage Subjects</h3><p class="admin-help">Add a subject in English and Marathi. Open it to create mock tests.</p><form id="subjectForm" class="admin-form"><label>Subject name (English)<input id="subjectNameEn" required maxlength="120" placeholder="e.g. Community Health Nursing"></label><label>Subject name (Marathi)<input id="subjectNameMr" maxlength="120" placeholder="विषयाचे मराठी नाव"></label><label>Subject code (optional)<input id="subjectCode" maxlength="30" placeholder="e.g. CHN"></label><button class="primary" id="addSubjectBtn" type="submit">＋ Add Subject</button><p class="admin-message" id="subjectMessage" role="status"></p></form><div id="subjectList" class="admin-list"><p>Loading subjects…</p></div></section><section class="admin-panel" id="subjectWorkspace"><h3>2. Subject Mock Tests</h3><p class="admin-help">Select a subject above to create and manage its mock tests.</p><div id="subjectWorkspaceBody"></div></section><button class="primary" id="logoutBottom" type="button">Logout</button>';
+ $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
+ $("logoutBottom").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
+ $("subjectForm").addEventListener("submit",addSubject);loadSubjects();
+}
+async function loadSubjects(){
+ const list=$("subjectList");if(!list)return;
+ const {data,error}=await supabase.from("subjects").select("id,name_en,name_mr,code,is_active").order("sort_order").order("name_en");
+ if(error){list.innerHTML="<p class='admin-error'>Could not load subjects: "+escapeText(error.message)+"</p>";return;}
+ if(!data.length){list.innerHTML="<p class='empty-state'>No subjects yet. Add your first subject above.</p>";return;}
+ list.innerHTML=data.map(s=>'<div class="subject-row"><div><strong>'+escapeText(s.name_en)+'</strong><small>'+escapeText(s.name_mr||"")+(s.code?" · "+escapeText(s.code):"")+'</small></div><button type="button" class="outline-button" data-open-subject="'+s.id+'">Open Mock Tests →</button></div>').join("");
+ list.querySelectorAll("[data-open-subject]").forEach(btn=>btn.addEventListener("click",()=>openSubject(btn.dataset.openSubject)));
+}
+async function addSubject(e){
+ e.preventDefault();const msg=$("subjectMessage"),btn=$("addSubjectBtn");
+ const nameEn=$("subjectNameEn").value.trim(),nameMr=$("subjectNameMr").value.trim(),code=$("subjectCode").value.trim();
+ if(!nameEn){msg.textContent="Enter the subject name.";return;}
+ btn.disabled=true;msg.textContent="Saving subject…";
+ const {error}=await supabase.from("subjects").insert({name_en:nameEn,name_mr:nameMr||null,code:code||null});
+ btn.disabled=false;if(error){msg.textContent="Could not add subject: "+error.message;return;}
+ $("subjectForm").reset();msg.textContent="Subject added successfully.";await loadSubjects();
+}
+async function openSubject(subjectId){
+ selectedSubject=subjectId;selectedExam=null;
+ const {data:subject,error}=await supabase.from("subjects").select("id,name_en,name_mr").eq("id",subjectId).single();
+ if(error){$("subjectWorkspaceBody").innerHTML="<p class='admin-error'>"+escapeText(error.message)+"</p>";return;}
+ $("subjectWorkspaceBody").innerHTML='<div class="selected-subject"><strong>'+escapeText(subject.name_en)+'</strong><span>'+escapeText(subject.name_mr||"")+'</span></div><form id="examForm" class="admin-form compact-form"><h4>Create a Mock Test</h4><label>Mock test title<input id="examTitle" required maxlength="160" placeholder="e.g. Chapter 1 Practice Test"></label><label>Short description (optional)<textarea id="examDescription" rows="2" placeholder="What will students practise?"></textarea></label><div class="admin-two-col"><label>Duration (minutes)<input id="examDuration" type="number" min="1" max="300" value="30" required></label><label>Maximum attempts<input id="examAttempts" type="number" min="1" max="20" value="3" required></label></div><button class="primary" id="createExamBtn" type="submit">＋ Create Mock Test</button><p class="admin-message" id="examMessage" role="status"></p></form><div class="admin-subheading"><h4>Mock Tests in this subject</h4></div><div id="examList" class="admin-list">Loading mock tests…</div><div id="examWorkspace" class="exam-workspace"></div>';
+ $("examForm").addEventListener("submit",createExam);await loadExams();
+}
+async function loadExams(){
+ const list=$("examList");if(!list||!selectedSubject)return;
+ const {data,error}=await supabase.from("exams").select("id,title,status,duration_minutes,total_marks,created_at").eq("subject_id",selectedSubject).order("created_at",{ascending:false});
+ if(error){list.innerHTML="<p class='admin-error'>Could not load mock tests: "+escapeText(error.message)+"</p>";return;}
+ if(!data.length){list.innerHTML="<p class='empty-state'>No mock tests yet for this subject.</p>";return;}
+ list.innerHTML=data.map(ex=>'<div class="exam-row"><div><strong>'+escapeText(ex.title)+'</strong><small>'+Number(ex.duration_minutes)+' min · '+Number(ex.total_marks)+' marks · '+escapeText(ex.status)+'</small></div><button type="button" class="outline-button" data-open-exam="'+ex.id+'">Add Questions →</button></div>').join("");
+ list.querySelectorAll("[data-open-exam]").forEach(btn=>btn.addEventListener("click",()=>openExam(btn.dataset.openExam)));
+}
+async function createExam(e){
+ e.preventDefault();const msg=$("examMessage"),btn=$("createExamBtn");btn.disabled=true;msg.textContent="Creating mock test…";
+ const payload={title:$("examTitle").value.trim(),description:$("examDescription").value.trim()||null,subject_id:selectedSubject,created_by:adminUser.id,status:"draft",duration_minutes:Number($("examDuration").value),max_attempts:Number($("examAttempts").value),total_marks:0,passing_marks:0,negative_marking:0,allow_mcq:true,allow_theory:false,allow_practice_explanations:true,available_languages:["en","mr"]};
+ const {data,error}=await supabase.from("exams").insert(payload).select("id").single();btn.disabled=false;
+ if(error){msg.textContent="Could not create mock test: "+error.message;return;}
+ msg.textContent="Mock test created as a draft.";await loadExams();await openExam(data.id);
+}
+async function openExam(examId){
+ selectedExam=examId;
+ const {data:exam,error}=await supabase.from("exams").select("id,title,status,duration_minutes,total_marks").eq("id",examId).single();
+ const workspace=$("examWorkspace");if(error){workspace.innerHTML="<p class='admin-error'>"+escapeText(error.message)+"</p>";return;}
+ const optionFields=[1,2,3,4].map(n=>'<label>Option '+n+' (English)<input id="optionEn'+n+'" required placeholder="Option '+n+'"></label><label>Option '+n+' (Marathi)<input id="optionMr'+n+'" placeholder="पर्याय '+n+'"></label>').join("");
+ workspace.innerHTML='<div class="exam-editor-head"><div><p class="admin-eyebrow">QUESTION BUILDER</p><h4>'+escapeText(exam.title)+'</h4><span class="status-pill">'+escapeText(exam.status)+'</span></div></div><form id="questionForm" class="admin-form question-form"><h4>Add MCQ Question</h4><label>Question (English)<textarea id="questionEn" rows="3" required placeholder="Type the question in English"></textarea></label><label>Question (Marathi)<textarea id="questionMr" rows="3" placeholder="मराठीत प्रश्न लिहा"></textarea></label><div class="options-heading">Four answer options</div>'+optionFields+'<label>Correct answer<select id="correctOption" required><option value="0">Option 1</option><option value="1">Option 2</option><option value="2">Option 3</option><option value="3">Option 4</option></select></label><div class="admin-two-col"><label>Marks<input id="questionMarks" type="number" min="0.5" max="100" step="0.5" value="1" required></label><label>Difficulty<select id="questionDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label></div><label>Explanation (English)<textarea id="explanationEn" rows="3" placeholder="Explain why the correct answer is right."></textarea></label><label>Explanation (Marathi)<textarea id="explanationMr" rows="3" placeholder="योग्य उत्तराचे स्पष्टीकरण लिहा."></textarea></label><button class="primary" id="saveQuestionBtn" type="submit">＋ Save Question</button><p class="admin-message" id="questionMessage" role="status"></p></form><div class="question-bank-preview"><h4>Questions added to this mock test</h4><div id="questionList">Loading questions…</div></div><button class="outline-button" id="backToSubjects" type="button">← Back to subject mock tests</button>';
+ $("questionForm").addEventListener("submit",saveQuestion);$("backToSubjects").addEventListener("click",()=>{$("examWorkspace").innerHTML="";selectedExam=null;});await loadExamQuestions();
+}
+async function loadExamQuestions(){
+ const list=$("questionList");if(!list||!selectedExam)return;
+ const {data,error}=await supabase.from("exam_questions").select("id,marks,question_order,questions(question_en,question_mr,correct_option)").eq("exam_id",selectedExam).order("question_order");
+ if(error){list.innerHTML="<p class='admin-error'>Could not load questions: "+escapeText(error.message)+"</p>";return;}
+ if(!data.length){list.innerHTML="<p class='empty-state'>No questions added yet.</p>";return;}
+ list.innerHTML=data.map((item,index)=>'<div class="question-preview"><strong>Q'+(index+1)+'. '+escapeText(item.questions?.question_en||"Question")+'</strong><small>'+escapeText(item.questions?.question_mr||"")+' · '+Number(item.marks)+' mark(s) · Correct option '+(Number(item.questions?.correct_option)+1)+'</small></div>').join("");
+}
+async function saveQuestion(e){
+ e.preventDefault();const msg=$("questionMessage"),btn=$("saveQuestionBtn");btn.disabled=true;msg.textContent="Saving question…";
+ const options=[1,2,3,4].map(n=>({en:$("optionEn"+n).value.trim(),mr:$("optionMr"+n).value.trim()||null}));
+ const marks=Number($("questionMarks").value);
+ const {data:question,error}=await supabase.from("questions").insert({subject_id:selectedSubject,created_by:adminUser.id,question_type:"mcq",question_en:$("questionEn").value.trim(),question_mr:$("questionMr").value.trim()||null,options,correct_option:Number($("correctOption").value),explanation_en:$("explanationEn").value.trim()||null,explanation_mr:$("explanationMr").value.trim()||null,marks,difficulty:$("questionDifficulty").value,is_active:true}).select("id").single();
+ if(error){btn.disabled=false;msg.textContent="Could not save question: "+error.message;return;}
+ const {error:linkError}=await supabase.from("exam_questions").insert({exam_id:selectedExam,question_id:question.id,question_order:document.querySelectorAll(".question-preview").length,section_order:0,marks});
+ if(linkError){await supabase.from("questions").delete().eq("id",question.id);btn.disabled=false;msg.textContent="Question was not attached to the test: "+linkError.message;return;}
+ const {data:linked}=await supabase.from("exam_questions").select("marks").eq("exam_id",selectedExam);
+ const total=(linked||[]).reduce((sum,row)=>sum+Number(row.marks||0),0);
+ const {error:updateError}=await supabase.from("exams").update({total_marks:total}).eq("id",selectedExam);
+ btn.disabled=false;msg.textContent=updateError?"Question saved, but total marks could not refresh: "+updateError.message:"Question saved and added to this mock test.";
+ $("questionForm").reset();$("questionMarks").value="1";$("questionDifficulty").value="medium";await loadExamQuestions();await loadExams();
+}
 function escapeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 supabase.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
 
