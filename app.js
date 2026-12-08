@@ -44,11 +44,48 @@ function renderStudentDashboard(user,profile){
 }
 
 let adminUser=null,selectedSubject=null,selectedExam=null;
+let adminPendingFormat="mcq";
+function setAdminView(view,format){
+ if(format)adminPendingFormat=format;
+ const home=$("adminHome"),students=$("adminStudents"),tools=$("adminTools");
+ if(home)home.classList.toggle("hidden",view!=="home");
+ if(students)students.classList.toggle("hidden",view!=="students");
+ if(tools)tools.classList.toggle("hidden",view!=="tools");
+ if(view==="students")loadAdminStudents();
+ if(view==="tools"){const subject=$("subjectList");if(subject)subject.scrollIntoView({behavior:"smooth",block:"start"});}
+}
 function renderAdminDashboard(user,profile){
  adminUser=user;
- $("dashboard").innerHTML='<div class="admin-head"><button class="menu-toggle admin-menu-toggle" id="adminMenuToggle" type="button" aria-label="Open menu">☰</button><div><p class="admin-eyebrow">ADMIN CONTROL PANEL</p><h2>Welcome, '+escapeText(profile.full_name||"Administrator")+'</h2><p>Manage ANM subjects and mock tests.</p></div><button class="logout-small" id="logout" type="button">Logout</button></div><section class="admin-welcome-banner"><h2>Welcome back, '+escapeText(profile.full_name||"Admin")+'! 👋</h2><p>Your ANM ExamPro control centre. Manage subjects, create tests and prepare written assessments.</p></section><nav class="admin-shortcuts"><a href="#subjectWorkspace" class="admin-shortcut shortcut-blue"><span>📚</span><strong>Subjects & Tests</strong><small>Create and manage exams</small></a><a href="#subjectWorkspace" class="admin-shortcut shortcut-purple"><span>❓</span><strong>MCQ Questions</strong><small>Build bilingual questions</small></a><a href="#subjectWorkspace" class="admin-shortcut shortcut-orange"><span>✍️</span><strong>Theory Questions</strong><small>Written-answer papers</small></a><a href="#subjectList" class="admin-shortcut shortcut-green"><span>👥</span><strong>Student Accounts</strong><small>Account management coming next</small></a></nav><section class="admin-panel"><h3>1. Manage Subjects</h3><p class="admin-help">Add a subject in English and Marathi. Open it to create mock tests.</p><form id="subjectForm" class="admin-form"><label>Subject name (English)<input id="subjectNameEn" required maxlength="120" placeholder="e.g. Community Health Nursing"></label><label>Subject name (Marathi)<input id="subjectNameMr" maxlength="120" placeholder="विषयाचे मराठी नाव"></label><label>Subject code (optional)<input id="subjectCode" maxlength="30" placeholder="e.g. CHN"></label><button class="primary" id="addSubjectBtn" type="submit">＋ Add Subject</button><p class="admin-message" id="subjectMessage" role="status"></p></form><div id="subjectList" class="admin-list"><p>Loading subjects…</p></div></section><section class="admin-panel" id="subjectWorkspace"><h3>2. Subject Mock Tests</h3><p class="admin-help">Select a subject above to create and manage its mock tests.</p><div id="subjectWorkspaceBody"></div></section><button class="primary" id="logoutBottom" type="button">Logout</button>';
- mountDashboardMenu("admin");$("logoutBottom").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
- $("subjectForm").addEventListener("submit",addSubject);loadSubjects();
+ $("dashboard").innerHTML='<div class="admin-head admin-head-clean"><button class="menu-toggle admin-menu-toggle" id="adminMenuToggle" type="button" aria-label="Open admin menu">⋮</button><div><p class="admin-eyebrow">ANM EXAMPRO · ADMIN</p><h2>Dashboard</h2><p>Welcome, '+escapeText(profile.full_name||"Administrator")+'</p></div><button class="logout-small" id="logout" type="button">Logout</button></div><section id="adminHome" class="admin-home"><div class="admin-overview-intro"><div><span class="admin-section-kicker">OVERVIEW</span><h3>Students & platform data</h3><p>Quick view of your ANM ExamPro activity.</p></div><span class="admin-live-dot">Live data</span></div><div class="admin-stat-grid"><article class="admin-stat stat-students"><span>👩‍🎓</span><small>Total students</small><strong id="adminStudentCount">—</strong></article><article class="admin-stat stat-subjects"><span>📚</span><small>Subjects</small><strong id="adminSubjectCount">—</strong></article><article class="admin-stat stat-tests"><span>📝</span><small>Mock tests</small><strong id="adminTestCount">—</strong></article></div><section class="admin-panel admin-student-preview"><div class="admin-panel-heading"><div><h3>Students available</h3><p class="admin-help">Recently registered student accounts.</p></div><button class="outline-button" id="viewAllStudents" type="button">View all</button></div><div id="adminStudentPreview" class="admin-student-list"><p>Loading student data…</p></div></section><section class="admin-panel admin-quick-panel"><h3>Quick access</h3><div class="admin-quick-grid"><button type="button" data-admin-action="subjects">📚<span>Subjects & tests</span></button><button type="button" data-admin-action="mcq">❓<span>Add MCQ test</span></button><button type="button" data-admin-action="theory">✍️<span>Add theory test</span></button><button type="button" data-admin-action="mixed">🧩<span>Mixed test</span></button></div></section></section><section id="adminStudents" class="hidden"><div class="admin-page-title"><span class="admin-section-kicker">STUDENT MANAGEMENT</span><h3>All students</h3><p>Student account list and approval status.</p></div><section class="admin-panel"><div id="adminStudentFullList" class="admin-student-list"><p>Loading student data…</p></div></section></section><section id="adminTools" class="hidden"><div class="admin-page-title"><span class="admin-section-kicker">EXAM MANAGEMENT</span><h3>Subjects & mock tests</h3><p>Choose a subject, then create or manage its tests and questions.</p></div><section class="admin-panel"><h3>Manage subjects</h3><p class="admin-help">Add a subject in English and Marathi. Open it to create mock tests.</p><form id="subjectForm" class="admin-form"><label>Subject name (English)<input id="subjectNameEn" required maxlength="120" placeholder="e.g. Community Health Nursing"></label><label>Subject name (Marathi)<input id="subjectNameMr" maxlength="120" placeholder="विषयाचे मराठी नाव"></label><label>Subject code (optional)<input id="subjectCode" maxlength="30" placeholder="e.g. CHN"></label><button class="primary" id="addSubjectBtn" type="submit">＋ Add Subject</button><p class="admin-message" id="subjectMessage" role="status"></p></form><div id="subjectList" class="admin-list"><p>Loading subjects…</p></div></section><section class="admin-panel" id="subjectWorkspace"><h3>Mock test workspace</h3><p class="admin-help">Select a subject above to create and manage its mock tests.</p><div id="subjectWorkspaceBody"></div></section></section>';
+ mountDashboardMenu("admin");
+ $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
+ $("subjectForm").addEventListener("submit",addSubject);
+ $("viewAllStudents").addEventListener("click",()=>setAdminView("students"));
+ document.querySelectorAll("[data-admin-action]").forEach(btn=>btn.addEventListener("click",()=>setAdminView("tools",({mcq:"mcq",theory:"theory",mixed:"both",subjects:"mcq"})[btn.dataset.adminAction])));
+ loadAdminOverview();
+ loadSubjects();
+}
+async function loadAdminOverview(){
+ const [students,subjects,exams]=await Promise.all([
+  supabase.from("profiles").select("id,full_name,role,is_approved").eq("role","student"),
+  supabase.from("subjects").select("id"),
+  supabase.from("exams").select("id")
+ ]);
+ if(students.error){$("adminStudentCount").textContent="—";$("adminStudentPreview").innerHTML="<p class='admin-error'>Student data could not be loaded: "+escapeText(students.error.message)+"</p>";}
+ else{
+  $("adminStudentCount").textContent=students.data.length;
+  const rows=students.data.slice(0,5);
+  $("adminStudentPreview").innerHTML=rows.length?rows.map(student=>'<div class="admin-student-row"><span class="admin-avatar">'+escapeText((student.full_name||"S").trim().charAt(0).toUpperCase())+'</span><div class="admin-student-name"><strong>'+escapeText(student.full_name||"Student")+'</strong><small>Student account</small></div><span class="student-status '+(student.is_approved?"approved":"pending")+'">'+(student.is_approved?"Approved":"Pending")+'</span></div>').join(""):"<p class='empty-state'>No student accounts found yet.</p>";
+ }
+ $("adminSubjectCount").textContent=subjects.error?"—":subjects.data.length;
+ $("adminTestCount").textContent=exams.error?"—":exams.data.length;
+}
+async function loadAdminStudents(){
+ const host=$("adminStudentFullList");if(!host)return;
+ host.innerHTML="<p>Loading student accounts…</p>";
+ const {data,error}=await supabase.from("profiles").select("id,full_name,role,is_approved").eq("role","student").order("full_name");
+ if(error){host.innerHTML="<p class='admin-error'>Could not load students: "+escapeText(error.message)+"</p>";return;}
+ host.innerHTML=data.length?data.map(student=>'<div class="admin-student-row"><span class="admin-avatar">'+escapeText((student.full_name||"S").trim().charAt(0).toUpperCase())+'</span><div class="admin-student-name"><strong>'+escapeText(student.full_name||"Student")+'</strong><small>Student account</small></div><span class="student-status '+(student.is_approved?"approved":"pending")+'">'+(student.is_approved?"Approved":"Pending")+'</span></div>').join(""):"<p class='empty-state'>No student accounts found yet.</p>";
 }
 async function loadSubjects(){
  const list=$("subjectList");if(!list)return;
@@ -72,7 +109,7 @@ async function openSubject(subjectId){
  const {data:subject,error}=await supabase.from("subjects").select("id,name_en,name_mr").eq("id",subjectId).single();
  if(error){$("subjectWorkspaceBody").innerHTML="<p class='admin-error'>"+escapeText(error.message)+"</p>";return;}
  $("subjectWorkspaceBody").innerHTML='<div class="selected-subject"><strong>'+escapeText(subject.name_en)+'</strong><span>'+escapeText(subject.name_mr||"")+'</span></div><form id="examForm" class="admin-form compact-form"><h4>Create a Mock Test</h4><label>Mock test title<input id="examTitle" required maxlength="160" placeholder="e.g. Chapter 1 Practice Test"></label><label>Short description (optional)<textarea id="examDescription" rows="2" placeholder="What will students practise?"></textarea></label><label>Test format<select id="examFormat"><option value="mcq">MCQ only</option><option value="theory">Theory only</option><option value="both">MCQ + Theory</option></select></label><div class="admin-two-col"><label>Duration (minutes)<input id="examDuration" type="number" min="1" max="300" value="30" required></label><label>Maximum attempts<input id="examAttempts" type="number" min="1" max="20" value="3" required></label></div><button class="primary" id="createExamBtn" type="submit">＋ Create Mock Test</button><p class="admin-message" id="examMessage" role="status"></p></form><div class="admin-subheading"><h4>Mock Tests in this subject</h4></div><div id="examList" class="admin-list">Loading mock tests…</div><div id="examWorkspace" class="exam-workspace"></div>';
- $("examForm").addEventListener("submit",createExam);await loadExams();
+ $("examFormat").value=adminPendingFormat; $("examForm").addEventListener("submit",createExam);await loadExams();
 }
 async function loadExams(){
  const list=$("examList");if(!list||!selectedSubject)return;
@@ -231,11 +268,13 @@ async function saveQuestion(e){
 }
 function mountDashboardMenu(role){
  const dashboard=$("dashboard");if(!dashboard||$("examproDrawer"))return;
- const links=role==="admin"?[["🏠","Dashboard","#"],["📚","Subjects & Mock Tests","#subjectWorkspace"],["❓","MCQ & Theory Builder","#subjectWorkspace"],["👥","Student Accounts","#subjectList"],["👤","My Profile","#"]]:[["🏠","Dashboard","#"],["✍️","Theory Writing","#theoryCard"],["🌐","Language Practice","#theoryLanguage"],["👤","My Profile","#"]];
- const drawer=document.createElement("aside");drawer.id="examproDrawer";drawer.className="exampro-drawer hidden";drawer.innerHTML="<div class=\"drawer-brand\"><span>✚</span><strong>ANM ExamPro</strong></div>"+links.map((x,i)=>"<a class=\"drawer-link drawer-tone-"+i+"\" href=\""+x[2]+"\"><span>"+x[0]+"</span>"+x[1]+"</a>").join("")+"<button type=\"button\" class=\"drawer-logout\" id=\"drawerLogout\">↪ Logout</button>";
+ const links=role==="admin"?[["🏠","Dashboard","home"],["👩‍🎓","Student accounts","students"],["📚","Subjects & mock tests","tools"],["❓","Add MCQ test","mcq"],["✍️","Add theory test","theory"],["🧩","Add mixed test","mixed"]]:[["🏠","Dashboard","home"],["✍️","Theory Writing","theory"],["🌐","Language Practice","language"],["👤","My Profile","profile"]];
+ const drawer=document.createElement("aside");drawer.id="examproDrawer";drawer.className="exampro-drawer hidden";drawer.innerHTML="<div class=\"drawer-brand\"><span>✚</span><strong>ANM ExamPro</strong></div>"+links.map((x,i)=>"<button type=\"button\" class=\"drawer-link drawer-tone-"+i+"\" data-drawer-view=\""+x[2]+"\"><span>"+x[0]+"</span>"+x[1]+"</button>").join("")+"<button type=\"button\" class=\"drawer-logout\" id=\"drawerLogout\">↪ Logout</button>";
  const shade=document.createElement("div");shade.className="drawer-shade hidden";shade.id="drawerShade";dashboard.prepend(shade);dashboard.prepend(drawer);
  const toggle=$(role==="admin"?"adminMenuToggle":"studentMenuToggle");const close=()=>{drawer.classList.add("hidden");shade.classList.add("hidden");};
- toggle?.addEventListener("click",()=>{drawer.classList.remove("hidden");shade.classList.remove("hidden");});shade.addEventListener("click",close);drawer.querySelectorAll("a").forEach(a=>a.addEventListener("click",close));$("drawerLogout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
+ toggle?.addEventListener("click",()=>{drawer.classList.remove("hidden");shade.classList.remove("hidden");});shade.addEventListener("click",close);
+ drawer.querySelectorAll("[data-drawer-view]").forEach(btn=>btn.addEventListener("click",()=>{const v=btn.dataset.drawerView;if(role==="admin")setAdminView(["mcq","theory","mixed"].includes(v)?"tools":v,v==="theory"?"theory":v==="mixed"?"both":"mcq");else if(v==="theory"||v==="language")document.getElementById("theoryCard")?.scrollIntoView({behavior:"smooth"});close();}));
+ $("drawerLogout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
 }
 function escapeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 supabase.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
