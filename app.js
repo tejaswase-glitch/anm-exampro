@@ -169,8 +169,31 @@ async function loadExams(){
  const {data,error}=await supabase.from("exams").select("id,title,status,duration_minutes,total_marks,created_at").eq("subject_id",selectedSubject).order("created_at",{ascending:false});
  if(error){list.innerHTML="<p class='admin-error'>Could not load mock tests: "+escapeText(error.message)+"</p>";return;}
  if(!data.length){list.innerHTML="<p class='empty-state'>No mock tests yet for this subject.</p>";return;}
- list.innerHTML=data.map(ex=>'<div class="exam-row"><div><strong>'+escapeText(ex.title)+'</strong><small>'+Number(ex.duration_minutes)+' min · '+Number(ex.total_marks)+' marks · '+escapeText(ex.status)+'</small></div><div class="exam-row-actions"><button type="button" class="outline-button" data-open-exam="'+ex.id+'">Manage Questions →</button><button type="button" class="delete-exam-button" data-delete-exam="'+ex.id+'">Delete</button></div></div>').join("");
- list.querySelectorAll("[data-open-exam]").forEach(btn=>btn.addEventListener("click",()=>openExam(btn.dataset.openExam)));list.querySelectorAll("[data-delete-exam]").forEach(btn=>btn.addEventListener("click",()=>deleteExam(btn.dataset.deleteExam)));
+ list.innerHTML=data.map(ex=>'<div class="exam-row"><div><strong>'+escapeText(ex.title)+'</strong><small>'+Number(ex.duration_minutes)+' min · '+Number(ex.total_marks)+' marks · '+escapeText(ex.status)+'</small></div><div class="exam-row-actions"><button type="button" class="outline-button" data-open-exam="'+ex.id+'">Manage Questions →</button><button type="button" class="primary" data-toggle-exam-status="'+ex.id+'" data-next-status="'+(ex.status==="published"?"draft":"published")+'">'+(ex.status==="published"?"Unpublish":"Publish")+'</button><button type="button" class="delete-exam-button" data-delete-exam="'+ex.id+'">Delete</button></div></div>').join("");
+ list.querySelectorAll("[data-open-exam]").forEach(btn=>btn.addEventListener("click",()=>openExam(btn.dataset.openExam)));
+ list.querySelectorAll("[data-toggle-exam-status]").forEach(btn=>btn.addEventListener("click",()=>updateExamStatus(btn.dataset.toggleExamStatus,btn.dataset.nextStatus)));
+ list.querySelectorAll("[data-delete-exam]").forEach(btn=>btn.addEventListener("click",()=>deleteExam(btn.dataset.deleteExam)));
+}
+async function updateExamStatus(examId,nextStatus){
+ const row=Array.from(document.querySelectorAll("[data-toggle-exam-status]")).find(b=>b.dataset.toggleExamStatus===examId)?.closest(".exam-row");
+ const title=row?.querySelector("strong")?.textContent||"this mock test";
+ if(!["draft","published"].includes(nextStatus))return;
+ if(nextStatus==="published"){
+  const {count,error:countError}=await supabase.from("exam_questions").select("id",{count:"exact",head:true}).eq("exam_id",examId);
+  if(countError){alert("Could not check this test's questions: "+countError.message);return;}
+  if(!count){alert("Add at least one question before publishing this mock test.");return;}
+ }
+ const action=nextStatus==="published"?"publish":"unpublish";
+ if(!confirm("Are you sure you want to "+action+" "+title+"?"+(nextStatus==="published"?" Students will be able to see it.":" Students will no longer see it.")))return;
+ const button=row?.querySelector("[data-toggle-exam-status]");
+ if(button)button.disabled=true;
+ const {data,error}=await supabase.from("exams").update({status:nextStatus}).eq("id",examId).select("id,status").maybeSingle();
+ if(error||!data){
+  if(button)button.disabled=false;
+  alert("Could not "+action+" this mock test: "+(error?.message||"No test was updated. Check the admin update permission."));
+  return;
+ }
+ await loadExams();
 }
 async function deleteExam(examId){
  const row=Array.from(document.querySelectorAll("[data-delete-exam]")).find(b=>b.dataset.deleteExam===examId)?.closest(".exam-row");
