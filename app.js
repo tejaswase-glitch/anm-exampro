@@ -94,8 +94,14 @@ async function openExam(examId){
  const {data:exam,error}=await supabase.from("exams").select("id,title,status,duration_minutes,total_marks").eq("id",examId).single();
  const workspace=$("examWorkspace");if(error){workspace.innerHTML="<p class='admin-error'>"+escapeText(error.message)+"</p>";return;}
  const optionFields=[1,2,3,4].map(n=>'<label>Option '+n+' (English)<input id="optionEn'+n+'" required placeholder="Option '+n+'"></label><label>Option '+n+' (Marathi)<input id="optionMr'+n+'" placeholder="पर्याय '+n+'"></label>').join("");
- workspace.innerHTML='<div class="exam-editor-head"><div><p class="admin-eyebrow">QUESTION BUILDER</p><h4>'+escapeText(exam.title)+'</h4><span class="status-pill">'+escapeText(exam.status)+'</span></div></div><form id="questionForm" class="admin-form question-form"><h4>Add MCQ Question</h4><label>Question (English)<textarea id="questionEn" rows="3" required placeholder="Type the question in English"></textarea></label><label>Question (Marathi)<textarea id="questionMr" rows="3" placeholder="मराठीत प्रश्न लिहा"></textarea></label><div class="options-heading">Four answer options</div>'+optionFields+'<label>Correct answer<select id="correctOption" required><option value="0">Option 1</option><option value="1">Option 2</option><option value="2">Option 3</option><option value="3">Option 4</option></select></label><div class="admin-two-col"><label>Marks<input id="questionMarks" type="number" min="0.5" max="100" step="0.5" value="1" required></label><label>Difficulty<select id="questionDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label></div><label>Explanation (English)<textarea id="explanationEn" rows="3" placeholder="Explain why the correct answer is right."></textarea></label><label>Explanation (Marathi)<textarea id="explanationMr" rows="3" placeholder="योग्य उत्तराचे स्पष्टीकरण लिहा."></textarea></label><button class="primary" id="saveQuestionBtn" type="submit">＋ Save Question</button><p class="admin-message" id="questionMessage" role="status"></p></form><div class="question-bank-preview"><h4>Questions added to this mock test</h4><div id="questionList">Loading questions…</div></div><button class="outline-button" id="backToSubjects" type="button">← Back to subject mock tests</button>';
- $("questionForm").addEventListener("submit",saveQuestion);$("backToSubjects").addEventListener("click",()=>{$("examWorkspace").innerHTML="";selectedExam=null;});await loadExamQuestions();
+ workspace.innerHTML='<div class="exam-editor-head"><div><p class="admin-eyebrow">QUESTION BUILDER</p><h4>'+escapeText(exam.title)+'</h4><span class="status-pill">'+escapeText(exam.status)+'</span></div></div><form id="questionForm" class="admin-form question-form"><h4>Add MCQ Question</h4><label>Question (English)<textarea id="questionEn" rows="3" required placeholder="Type the question in English"></textarea></label><label>Question (Marathi)<textarea id="questionMr" rows="3" placeholder="मराठीत प्रश्न लिहा"></textarea></label><div class="options-heading">Four answer options</div>'+optionFields+'<label>Correct answer<select id="correctOption" required><option value="0">Option 1</option><option value="1">Option 2</option><option value="2">Option 3</option><option value="3">Option 4</option></select></label><div class="admin-two-col"><label>Marks<input id="questionMarks" type="number" min="0.5" max="100" step="0.5" value="1" required></label><label>Difficulty<select id="questionDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label></div><label>Explanation (English)<textarea id="explanationEn" rows="3" placeholder="Explain why the correct answer is right."></textarea></label><label>Explanation (Marathi)<textarea id="explanationMr" rows="3" placeholder="योग्य उत्तराचे स्पष्टीकरण लिहा."></textarea></label><button class="primary" id="saveQuestionBtn" type="submit">＋ Save Question</button><p class="admin-message" id="questionMessage" role="status"></p></form><section class="bulk-import-card"><div class="bulk-import-title"><span class="bulk-icon">⇧</span><div><h4>Bulk Import Questions</h4><p>Paste many MCQs together. No need to add them one by one.</p></div></div><div class="bulk-format"><strong>Paste format (repeat for every question)</strong><pre>Q: What is the full form of PHC?
+A: Primary Health Centre
+B: Public Health Care
+C: Patient Health Card
+D: Primary Hospital Care
+Correct: A
+Explanation: PHC is the first level of contact.</pre><small>Separate questions with a blank line. Correct answer can be A, B, C or D. Explanation is optional. Marathi fields can be added as Question-MR:, A-MR:, B-MR:, C-MR:, D-MR:, Explanation-MR:.</small></div><label class="bulk-label" for="bulkQuestionText">Paste your question paper / MCQs here</label><textarea id="bulkQuestionText" class="bulk-textarea" rows="12" placeholder="Q: Type or paste question 1&#10;A: Option A&#10;B: Option B&#10;C: Option C&#10;D: Option D&#10;Correct: A&#10;Explanation: ...&#10;&#10;Q: Type or paste question 2..."></textarea><div class="bulk-actions"><button type="button" class="outline-button" id="previewBulkBtn">Preview questions</button><button type="button" class="primary" id="saveBulkBtn" disabled>Save all questions</button></div><p class="admin-message" id="bulkMessage" role="status"></p><div id="bulkPreview" class="bulk-preview"></div></section><div class="question-bank-preview"><h4>Questions added to this mock test</h4><div id="questionList">Loading questions…</div></div><button class="outline-button" id="backToSubjects" type="button">← Back to subject mock tests</button>';
+ $("questionForm").addEventListener("submit",saveQuestion);$("previewBulkBtn").addEventListener("click",previewBulkQuestions);$("saveBulkBtn").addEventListener("click",saveBulkQuestions);$("backToSubjects").addEventListener("click",()=>{$("examWorkspace").innerHTML="";selectedExam=null;});await loadExamQuestions();
 }
 async function loadExamQuestions(){
  const list=$("questionList");if(!list||!selectedExam)return;
@@ -104,6 +110,74 @@ async function loadExamQuestions(){
  if(!data.length){list.innerHTML="<p class='empty-state'>No questions added yet.</p>";return;}
  list.innerHTML=data.map((item,index)=>'<div class="question-preview"><strong>Q'+(index+1)+'. '+escapeText(item.questions?.question_en||"Question")+'</strong><small>'+escapeText(item.questions?.question_mr||"")+' · '+Number(item.marks)+' mark(s) · Correct option '+(Number(item.questions?.correct_option)+1)+'</small></div>').join("");
 }
+
+let bulkParsedQuestions=[];
+function parseBulkQuestions(raw){
+ const lines=raw.replace(/\r/g,"").split("\n");
+ const blocks=[];let current=[];
+ for(const line of lines){
+  if(/^\s*(?:Q|Question)\s*:/i.test(line)||(/^\s*\d{1,3}[.)]\s+/.test(line)&&current.some(x=>/^\s*[A-D]\s*[:.)]/i.test(x)))){
+   if(current.length)blocks.push(current);current=[line];
+  }else if(line.trim()){current.push(line);}
+  else if(current.length){blocks.push(current);current=[];}
+ }
+ if(current.length)blocks.push(current);
+ return blocks.map((block,index)=>{
+  const item={question_en:"",question_mr:null,options:[{en:"",mr:null},{en:"",mr:null},{en:"",mr:null},{en:"",mr:null}],correct_option:null,explanation_en:null,explanation_mr:null,marks:1,difficulty:"medium"};
+  let first=true;
+  for(let line of block){
+   let m;
+   if((m=line.match(/^\s*(?:Q|Question)\s*:\s*(.*)$/i))){item.question_en=m[1].trim();first=false;continue;}
+   if(first&&/^\s*\d{1,3}[.)]\s+/.test(line)){item.question_en=line.replace(/^\s*\d{1,3}[.)]\s+/,"").trim();first=false;continue;}
+   if((m=line.match(/^\s*(?:Question-MR|Q-MR)\s*:\s*(.*)$/i))){item.question_mr=m[1].trim()||null;continue;}
+   if((m=line.match(/^\s*([A-D])(?:-MR)\s*:\s*(.*)$/i))){item.options[m[1].toUpperCase().charCodeAt(0)-65].mr=m[2].trim()||null;continue;}
+   if((m=line.match(/^\s*([A-D])\s*[:.)]\s*(.*)$/i))){item.options[m[1].toUpperCase().charCodeAt(0)-65].en=m[2].trim();continue;}
+   if((m=line.match(/^\s*(?:Correct|Answer|Ans)\s*:\s*([A-D])\b/i))){item.correct_option=m[1].toUpperCase().charCodeAt(0)-65;continue;}
+   if((m=line.match(/^\s*Explanation-MR\s*:\s*(.*)$/i))){item.explanation_mr=m[1].trim()||null;continue;}
+   if((m=line.match(/^\s*Explanation\s*:\s*(.*)$/i))){item.explanation_en=m[1].trim()||null;continue;}
+  }
+  const problems=[];
+  if(!item.question_en)problems.push("missing question");
+  if(item.options.some(o=>!o.en))problems.push("needs all four A–D options");
+  if(item.correct_option===null)problems.push("missing Correct: A/B/C/D");
+  return {...item,index:index+1,problems};
+ }).filter(q=>q.question_en||q.options.some(o=>o.en));
+}
+function previewBulkQuestions(){
+ const raw=$("bulkQuestionText").value.trim(),msg=$("bulkMessage"),preview=$("bulkPreview"),save=$("saveBulkBtn");
+ if(!raw){msg.textContent="Paste your question text first.";save.disabled=true;preview.innerHTML="";return;}
+ bulkParsedQuestions=parseBulkQuestions(raw);
+ if(!bulkParsedQuestions.length){msg.textContent="No questions recognised. Use the Q:, A:, B:, C:, D:, Correct: format.";save.disabled=true;preview.innerHTML="";return;}
+ const invalid=bulkParsedQuestions.filter(q=>q.problems.length);
+ save.disabled=invalid.length>0;
+ msg.textContent=bulkParsedQuestions.length+" question(s) found. "+(invalid.length?invalid.length+" need correction before saving.":"All questions look ready.");
+ preview.innerHTML=bulkParsedQuestions.map(q=>'<article class="bulk-preview-item"><strong>Q'+q.index+'. '+escapeText(q.question_en||"Question text missing")+'</strong><small>'+q.options.map((o,i)=>String.fromCharCode(65+i)+". "+escapeText(o.en||"Missing")).join(" · ")+'</small><small>'+(q.correct_option===null?"Correct answer missing":"Correct: "+String.fromCharCode(65+q.correct_option))+(q.problems.length?" · "+q.problems.join(", "):" · Ready")+'</small></article>').join("");
+}
+async function saveBulkQuestions(){
+ const btn=$("saveBulkBtn"),msg=$("bulkMessage");
+ if(!bulkParsedQuestions.length||bulkParsedQuestions.some(q=>q.problems.length)){previewBulkQuestions();return;}
+ btn.disabled=true;msg.textContent="Saving questions…";
+ const {count,error:countError}=await supabase.from("exam_questions").select("id",{count:"exact",head:true}).eq("exam_id",selectedExam);
+ if(countError){btn.disabled=false;msg.textContent="Could not check existing question order: "+countError.message;return;}
+ let order=count||0,saved=0,totalAdded=0;
+ for(const q of bulkParsedQuestions){
+  const {data:question,error}=await supabase.from("questions").insert({subject_id:selectedSubject,created_by:adminUser.id,question_type:"mcq",question_en:q.question_en,question_mr:q.question_mr,options:q.options,correct_option:q.correct_option,explanation_en:q.explanation_en,explanation_mr:q.explanation_mr,marks:q.marks,difficulty:q.difficulty,is_active:true}).select("id").single();
+  if(error){msg.textContent="Stopped after "+saved+" question(s). Could not save question "+(saved+1)+": "+error.message;break;}
+  const {error:linkError}=await supabase.from("exam_questions").insert({exam_id:selectedExam,question_id:question.id,question_order:order,section_order:0,marks:q.marks});
+  if(linkError){await supabase.from("questions").delete().eq("id",question.id);msg.textContent="Stopped after "+saved+" question(s). Could not attach question "+(saved+1)+": "+linkError.message;break;}
+  saved++;order++;totalAdded+=Number(q.marks||0);
+ }
+ if(saved){
+  const {data:linked}=await supabase.from("exam_questions").select("marks").eq("exam_id",selectedExam);
+  const total=(linked||[]).reduce((sum,row)=>sum+Number(row.marks||0),0);
+  await supabase.from("exams").update({total_marks:total}).eq("id",selectedExam);
+  await loadExamQuestions();await loadExams();
+  if(saved===bulkParsedQuestions.length){$("bulkQuestionText").value="";$("bulkPreview").innerHTML="";bulkParsedQuestions=[];msg.textContent="Successfully saved all "+saved+" question(s).";}
+  else msg.textContent+=" Saved "+saved+" question(s) before the error.";
+ }
+ btn.disabled=false;
+}
+
 async function saveQuestion(e){
  e.preventDefault();const msg=$("questionMessage"),btn=$("saveQuestionBtn");btn.disabled=true;msg.textContent="Saving question…";
  const options=[1,2,3,4].map(n=>({en:$("optionEn"+n).value.trim(),mr:$("optionMr"+n).value.trim()||null}));
