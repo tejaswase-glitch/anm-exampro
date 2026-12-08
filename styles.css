@@ -265,3 +265,48 @@ body.modal-open{overflow:hidden}
 .exampro-drawer .drawer-link{width:100%;border:0;background:#ffffff12;text-align:left;cursor:pointer}
 .exampro-drawer .drawer-link.drawer-tone-0{background:#4e46ed}
 @media(max-width:390px){.admin-stat-grid{gap:6px}.admin-stat{padding:11px 7px}.admin-stat strong{font-size:22px}.admin-stat small{font-size:9px}.admin-head-clean{gap:8px}.admin-head-clean h2{font-size:20px}}
+
+
+/* Expanded admin-only layout: remove public login/register area and give the workspace room. */
+body.admin-mode .welcome,
+body.admin-mode .auth-card:not(#dashboard){display:none!important}
+body.admin-mode .container{width:min(calc(100% - 20px),1280px);max-width:1280px;margin:16px auto 30px}
+body.admin-mode #dashboard{width:100%;max-width:none;padding:clamp(18px,3vw,34px);border-radius:24px}
+body.admin-mode .admin-home{gap:clamp(16px,2vw,24px)}
+body.admin-mode .admin-head-clean{min-height:112px;padding:clamp(20px,3vw,32px);border-radius:24px}
+body.admin-mode .admin-head-clean h2{font-size:clamp(28px,4vw,38px)}
+body.admin-mode .admin-head-clean .admin-eyebrow{font-size:12px!important}
+body.admin-mode .admin-head-clean p{font-size:15px}
+body.admin-mode .admin-overview-intro h3,
+body.admin-mode .admin-page-title h3{font-size:clamp(25px,3vw,32px)}
+body.admin-mode .admin-overview-intro p,
+body.admin-mode .admin-page-title p{font-size:15px}
+body.admin-mode .admin-stat-grid{gap:clamp(12px,2vw,20px)}
+body.admin-mode .admin-stat{min-height:142px;padding:clamp(18px,2.5vw,26px);gap:9px;border-radius:22px}
+body.admin-mode .admin-stat>span{font-size:30px}
+body.admin-mode .admin-stat small{font-size:14px}
+body.admin-mode .admin-stat strong{font-size:clamp(32px,4vw,42px)}
+body.admin-mode .admin-student-preview,
+body.admin-mode .admin-quick-panel{padding:clamp(20px,3vw,30px);border-radius:22px}
+body.admin-mode .admin-panel-heading h3,
+body.admin-mode .admin-quick-panel h3{font-size:clamp(21px,2.5vw,26px)}
+body.admin-mode .admin-panel-heading .admin-help{font-size:14px}
+body.admin-mode .admin-student-row{padding:16px 4px;gap:14px}
+body.admin-mode .admin-avatar{width:48px;height:48px;flex-basis:48px;font-size:20px}
+body.admin-mode .admin-student-name strong{font-size:16px}
+body.admin-mode .admin-student-name small{font-size:12px}
+body.admin-mode .student-status{font-size:11px;padding:7px 10px}
+body.admin-mode .admin-quick-grid{gap:14px}
+body.admin-mode .admin-quick-grid button{min-height:76px;padding:16px;border-radius:17px;font-size:25px}
+body.admin-mode .admin-quick-grid button span{font-size:15px}
+@media(max-width:520px){
+ body.admin-mode .container{width:calc(100% - 12px);margin:8px auto 20px}
+ body.admin-mode #dashboard{padding:13px;border-radius:19px}
+ body.admin-mode .admin-head-clean{min-height:96px;padding:16px 13px}
+ body.admin-mode .admin-stat{min-height:112px;padding:13px 8px}
+ body.admin-mode .admin-stat>span{font-size:24px}
+ body.admin-mode .admin-stat small{font-size:11px}
+ body.admin-mode .admin-stat strong{font-size:28px}
+ body.admin-mode .admin-quick-grid button{min-height:68px;padding:10px;gap:7px}
+ body.admin-mode .admin-quick-grid button span{font-size:12px}
+}
