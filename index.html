@@ -1,14 +1,26 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#b91c2c"><meta name="description" content="ANM ExamPro — Study, Practice, Excel">
-  <title>ANM ExamPro</title><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b46"><meta name="description" content="ANM ExamPro — Study, Practice, Excel">
+<title>ANM ExamPro</title><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <header class="topbar"><div class="brand-mark">✚</div><div><strong>ANM ExamPro</strong><small>Study • Practice • Excel</small></div><button id="languageToggle" class="lang-button" type="button">मराठी</button></header>
-  <main class="container"><section class="welcome"><p class="eyebrow" data-en="ANM FIRST YEAR" data-mr="एएनएम प्रथम वर्ष">ANM FIRST YEAR</p><h1 data-en="Learn with confidence." data-mr="आत्मविश्वासाने शिका.">Learn with confidence.</h1><p data-en="Practice nursing exams in English or Marathi." data-mr="इंग्रजी किंवा मराठीमध्ये नर्सिंग परीक्षेचा सराव करा.">Practice nursing exams in English or Marathi.</p></section>
-  <section class="auth-card"><div class="tabs"><button id="loginTab" class="tab active" type="button">Login</button><button id="signupTab" class="tab" type="button">Student registration</button></div>
-  <form id="authForm"><label id="nameLabel" class="hidden">Full name<input id="fullName" autocomplete="name"></label><label>Email address<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" required minlength="6" autocomplete="current-password"></label><label id="rollLabel" class="hidden">Roll number (optional)<input id="rollNumber"></label><button id="submitButton" class="primary" type="submit">Login</button><p id="message" class="message" role="status"></p></form>
-  </section><section id="dashboard" class="auth-card hidden"></section></main><footer>ANM ExamPro · Independent learning platform</footer><script type="module" src="./app.js"></script>
+<div id="splash" class="splash" aria-label="ANM ExamPro loading">
+ <div class="splash-orbit orbit-one"></div><div class="splash-orbit orbit-two"></div>
+ <div class="splash-logo-wrap"><div class="splash-logo">
+  <svg viewBox="0 0 120 120" role="img" aria-label="ANM ExamPro nursing book logo">
+   <path d="M60 12 98 27v29c0 25-15 42-38 53C37 98 22 81 22 56V27z" fill="#fff" stroke="#8de3d4" stroke-width="4"/>
+   <path d="M60 37v35M42.5 54.5h35" stroke="#ff8c69" stroke-width="10" stroke-linecap="round"/>
+   <path d="M35 79q13-8 25 1 12-9 25-1v12q-13-7-25 2-12-9-25-2z" fill="#dff8f1" stroke="#102b46" stroke-width="2"/>
+   <path d="M60 80v12" stroke="#102b46" stroke-width="2"/>
+  </svg>
+ </div></div>
+ <h1>ANM <span>ExamPro</span></h1><p>STUDY · PRACTICE · EXCEL</p>
+</div>
+<header class="topbar"><div class="brand-mark">✚</div><div><strong>ANM ExamPro</strong><small>Study • Practice • Excel</small></div><button id="languageToggle" class="lang-button" type="button">मराठी</button></header>
+<main class="container"><section class="welcome"><p class="eyebrow" data-en="ANM FIRST YEAR" data-mr="एएनएम प्रथम वर्ष">ANM FIRST YEAR</p><h1 data-en="Your nursing exam journey starts here." data-mr="तुमचा नर्सिंग परीक्षेचा प्रवास इथून सुरू होतो.">Your nursing exam journey starts here.</h1><p data-en="Practice nursing exams in English or Marathi." data-mr="इंग्रजी किंवा मराठीमध्ये नर्सिंग परीक्षेचा सराव करा.">Practice nursing exams in English or Marathi.</p></section>
+<section class="auth-card"><div class="tabs"><button id="loginTab" class="tab active" type="button">Login</button><button id="signupTab" class="tab" type="button">Student registration</button></div>
+<form id="authForm"><label id="nameLabel" class="hidden">Full name<input id="fullName" autocomplete="name"></label><label>Email address<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" required minlength="6" autocomplete="current-password"></label><label id="rollLabel" class="hidden">Roll number (optional)<input id="rollNumber"></label><button id="submitButton" class="primary" type="submit">Login</button><p id="message" class="message" role="status"></p></form>
+</section><section id="dashboard" class="auth-card hidden"></section></main><footer>ANM ExamPro · Independent learning platform</footer><script type="module" src="./app.js"></script>
 </body></html>
