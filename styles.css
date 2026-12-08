@@ -214,3 +214,9 @@ body.modal-open{overflow:hidden}
 .drawer-logout{width:100%;min-height:52px;margin-top:25px;padding:10px;border:1px solid #ffffff44;border-radius:13px;background:#ffffff12;color:#fff;text-align:left;font-size:15px;font-weight:800}
 .drawer-shade{position:fixed;z-index:10001;inset:0;background:#130b2d88;backdrop-filter:blur(2px)}
 @media(max-width:420px){.admin-shortcuts,.student-shortcuts{gap:9px}.admin-shortcut,.shortcut-card{min-height:112px;padding:12px}.exam-row-actions{width:100%;flex-wrap:wrap}.exam-row-actions button{flex:1}.admin-head{gap:8px}.menu-toggle{width:43px;height:43px;flex-basis:43px}}
+
+/* Correctly display the full ANM ExamPro nursing shield/book mark. */
+.brand-mark{flex:0 0 46px;width:46px;height:46px;padding:5px;border-radius:14px;background:linear-gradient(145deg,#fff,#e9ddff);box-shadow:0 4px 10px #17063255,inset 0 1px 2px #fff}
+.brand-mark svg{display:block;width:100%;height:100%}
+.topbar{min-height:72px;height:auto;padding-top:10px;padding-bottom:10px}
+@media(max-width:380px){.topbar{gap:9px;padding-left:12px;padding-right:12px}.topbar strong{font-size:16px}.topbar small{font-size:10px}.brand-mark{flex-basis:42px;width:42px;height:42px}}
