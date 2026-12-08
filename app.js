@@ -13,7 +13,18 @@ $("authForm").addEventListener("submit",async(e)=>{e.preventDefault();$("submitB
 async function showDashboard(user){
  $("authForm").classList.add("hidden");$("dashboard").classList.remove("hidden");
  const {data:profile,error}=await supabase.from("profiles").select("full_name,role,is_approved").eq("id",user.id).maybeSingle();
- document.body.classList.toggle("admin-mode",!error&&profile?.role==="admin");
+ const isAdmin=!error&&profile?.role==="admin";
+ document.body.classList.toggle("admin-mode",isAdmin);
+ // Apply the admin-only shell directly as well as through CSS, so cached styles
+ // cannot leave the public header/login/register panel visible.
+ for(const selector of [".topbar",".welcome","main.container > .auth-card:not(#dashboard)","footer"]){
+  document.querySelectorAll(selector).forEach(el=>el.style.setProperty("display",isAdmin?"none":"","important"));
+ }
+ if(isAdmin){
+  const main=document.querySelector("main.container");
+  if(main){main.style.width="100%";main.style.maxWidth="none";main.style.margin="0 auto";main.style.padding="6px 6px 20px";}
+  $("dashboard").style.setProperty("display","block","important");
+ }
  if(error||!profile){$("dashboard").innerHTML="<h2>Account profile unavailable</h2><p>Please contact the administrator.</p><button class='primary' id='logout'>Logout</button>";}
  else if(profile.role==="admin"){renderAdminDashboard(user,profile);}
  else if(profile.role==="student"){renderStudentDashboard(user,profile);} else {$("dashboard").innerHTML="<h2>Welcome, "+escapeText(profile.full_name||"Teacher")+"</h2><p>Signed in as <strong>"+escapeText(profile.role)+"</strong>.</p><p>Teacher workspace is being prepared.</p><button class='primary' id='logout'>Logout</button>";}
