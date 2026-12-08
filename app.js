@@ -241,17 +241,15 @@ function escapeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":
 supabase.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
 
 
-/* Mobile back navigation. Supabase keeps the session until explicit logout. */
+/* One exit dialog for Android APK and browser. Android Back is routed from the native wrapper. */
 const exitNotice=document.getElementById("exitNotice");
 const stayButton=document.getElementById("stayInApp");
 const exitButton=document.getElementById("confirmExit");
 let exitNoticeOpen=false;
 function openExitNotice(){if(!exitNotice)return;exitNoticeOpen=true;exitNotice.classList.remove("hidden");exitNotice.setAttribute("aria-hidden","false");document.body.classList.add("modal-open");}
 function closeExitNotice(){if(!exitNotice)return;exitNoticeOpen=false;exitNotice.classList.add("hidden");exitNotice.setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");}
+window.showExitNoticeFromAndroid=openExitNotice;
 if(stayButton)stayButton.addEventListener("click",closeExitNotice);
-if(exitButton)exitButton.addEventListener("click",()=>{if(window.Android&&typeof window.Android.exitApp==="function"){window.Android.exitApp();return;}const title=document.getElementById("exitTitle");const description=document.getElementById("exitDescription");if(title)title.textContent="You can leave now";if(description)description.textContent="Chrome does not allow websites to close their own tab. To leave ANM ExamPro, open Chrome’s tab switcher and close this tab, or return to your phone’s Home screen.";if(exitButton)exitButton.classList.add("hidden");if(stayButton)stayButton.textContent="Got it";});
-if(stayButton)stayButton.addEventListener("click",()=>{const title=document.getElementById("exitTitle");const description=document.getElementById("exitDescription");if(title)title.textContent="Leaving so soon?";if(description)description.textContent="Do you want to exit ANM ExamPro?";if(exitButton)exitButton.classList.remove("hidden");stayButton.textContent="No, stay here";closeExitNotice();});
+if(exitButton)exitButton.addEventListener("click",()=>{if(window.Android&&typeof window.Android.exitApp==="function"){window.Android.exitApp();return;}const title=document.getElementById("exitTitle");const description=document.getElementById("exitDescription");if(title)title.textContent="You can leave now";if(description)description.textContent="To leave ANM ExamPro, use your phone's Home button or close this browser tab.";exitButton.classList.add("hidden");stayButton.textContent="Got it";});
 if(exitNotice)exitNotice.addEventListener("click",e=>{if(e.target===exitNotice)closeExitNotice();});
-history.pushState({anmExamPro:true},"","#app");
-window.addEventListener("popstate",()=>{if(exitNoticeOpen)closeExitNotice();else openExitNotice();history.pushState({anmExamPro:true},"","#app");});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&exitNoticeOpen)closeExitNotice();});
