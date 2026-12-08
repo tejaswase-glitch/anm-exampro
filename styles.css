@@ -165,3 +165,52 @@ body.modal-open{overflow:hidden}
 .student-preview-bottom button{padding:8px 12px}
 .student-preview-disclaimer{margin:12px 2px 0;color:#786b88;font-size:11px;line-height:1.45}
 .student-preview-loading{padding:14px;border-radius:12px;background:#f4edff;color:#5930a8;font-size:13px}
+
+
+/* Colourful ANM ExamPro dashboards inspired by the supplied mobile layout */
+#dashboard{position:relative}
+.menu-toggle{width:48px;height:48px;flex:0 0 48px;border:0;border-radius:15px;background:#f0e9ff;color:#321064;font-size:25px;font-weight:900}
+.admin-head{align-items:center;gap:14px}
+.admin-head>div{flex:1;min-width:0}
+.admin-welcome-banner,.student-welcome-banner{margin:16px 0 18px;padding:25px 21px;border-radius:24px;background:linear-gradient(120deg,#4e46ed,#8746e9);color:#fff;box-shadow:0 12px 26px #5930a82a}
+.admin-welcome-banner h2,.student-welcome-banner h2{margin:0 0 8px;color:#fff;font-size:clamp(22px,5vw,29px);line-height:1.2}
+.admin-welcome-banner p,.student-welcome-banner p{margin:0;color:#f0eaff;font-size:15px;line-height:1.5}
+.admin-shortcuts,.student-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+.admin-shortcut,.shortcut-card{display:flex;min-height:125px;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:15px;border:1px solid transparent;border-radius:19px;text-decoration:none;box-shadow:0 5px 14px #30105f0b;transition:transform .15s ease}
+.admin-shortcut:active,.shortcut-card:active{transform:scale(.98)}
+.admin-shortcut>span,.shortcut-card>span{display:grid;width:39px;height:39px;place-items:center;margin-bottom:3px;border-radius:13px;background:#ffffffc9;font-size:22px}
+.admin-shortcut strong,.shortcut-card strong{color:#241744;font-size:14px;line-height:1.3}
+.admin-shortcut small,.shortcut-card small{color:#6c6382;font-size:11px;line-height:1.35}
+.shortcut-blue{background:#e9edff;border-color:#d8defe}
+.shortcut-purple{background:#f0e8ff;border-color:#e1d2ff}
+.shortcut-green{background:#e5f7ed;border-color:#ccebd9}
+.shortcut-orange{background:#fff1dc;border-color:#f6dfb9}
+.shortcut-pink{background:#ffe9f0;border-color:#f5d0dd}
+.student-head{align-items:center}
+.student-head>div{flex:1;min-width:0}
+.student-head .logout-small{background:#ef5b69;color:#fff;border:0;border-radius:13px;padding:10px 15px}
+.student-welcome-banner{margin-top:12px}
+.student-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.student-shortcuts .shortcut-card:last-child{grid-column:1/-1}
+.theory-card{border-radius:20px;box-shadow:0 10px 25px #30105f12}
+.exam-row-actions{display:flex;gap:8px;align-items:center}
+.delete-exam-button{min-height:40px;padding:8px 12px;border:1px solid #f4b8bf;border-radius:10px;background:#fff0f1;color:#b42336;font-size:12px;font-weight:850}
+.theory-builder{margin:18px 0;border-color:#e4d4fa;background:linear-gradient(145deg,#fff7fc,#fff)}
+.theory-builder h4{color:#7c2d75}
+.student-theory-answer{display:grid;gap:8px;width:100%}
+.student-theory-answer label{font-size:13px;font-weight:800;color:#5930a8}
+.student-theory-answer textarea{width:100%;min-height:190px;padding:13px;border:1px solid #cdbce8;border-radius:12px;font:15px/1.6 system-ui,"Noto Sans Devanagari",sans-serif;resize:vertical}
+.student-theory-answer small{color:#766a86;font-size:11px}
+.exampro-drawer{position:fixed;z-index:10002;top:0;bottom:0;left:0;width:min(82vw,330px);padding:22px 17px;background:#21124f;color:#fff;box-shadow:18px 0 45px #16072f44;overflow-y:auto}
+.drawer-brand{display:flex;align-items:center;gap:12px;margin:4px 8px 28px;font-size:21px}
+.drawer-brand span{display:grid;width:46px;height:46px;place-items:center;border-radius:15px;background:linear-gradient(135deg,#8b5be0,#4e46ed);font-size:25px}
+.drawer-link{display:flex;align-items:center;gap:14px;min-height:57px;margin:7px 0;padding:10px 13px;border-radius:13px;color:#f5efff;text-decoration:none;font-size:14px;font-weight:700}
+.drawer-link span{display:grid;width:34px;height:34px;place-items:center;border-radius:10px;background:#ffffff20;font-size:18px}
+.drawer-tone-0{background:#4e46ed}
+.drawer-tone-1{background:#ffffff12}
+.drawer-tone-2{background:#ffffff12}
+.drawer-tone-3{background:#ffffff12}
+.drawer-tone-4{background:#ffffff12}
+.drawer-logout{width:100%;min-height:52px;margin-top:25px;padding:10px;border:1px solid #ffffff44;border-radius:13px;background:#ffffff12;color:#fff;text-align:left;font-size:15px;font-weight:800}
+.drawer-shade{position:fixed;z-index:10001;inset:0;background:#130b2d88;backdrop-filter:blur(2px)}
+@media(max-width:420px){.admin-shortcuts,.student-shortcuts{gap:9px}.admin-shortcut,.shortcut-card{min-height:112px;padding:12px}.exam-row-actions{width:100%;flex-wrap:wrap}.exam-row-actions button{flex:1}.admin-head{gap:8px}.menu-toggle{width:43px;height:43px;flex-basis:43px}}
