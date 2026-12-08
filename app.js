@@ -249,6 +249,8 @@ let exitNoticeOpen=false;
 function openExitNotice(){if(!exitNotice)return;exitNoticeOpen=true;exitNotice.classList.remove("hidden");exitNotice.setAttribute("aria-hidden","false");document.body.classList.add("modal-open");}
 function closeExitNotice(){if(!exitNotice)return;exitNoticeOpen=false;exitNotice.classList.add("hidden");exitNotice.setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");}
 window.showExitNoticeFromAndroid=openExitNotice;
+window.dismissExitNoticeFromAndroid=closeExitNotice;
+window.isExitNoticeOpen=()=>exitNoticeOpen;
 if(stayButton)stayButton.addEventListener("click",closeExitNotice);
 if(exitButton)exitButton.addEventListener("click",()=>{if(window.Android&&typeof window.Android.exitApp==="function"){window.Android.exitApp();return;}const title=document.getElementById("exitTitle");const description=document.getElementById("exitDescription");if(title)title.textContent="You can leave now";if(description)description.textContent="To leave ANM ExamPro, use your phone's Home button or close this browser tab.";exitButton.classList.add("hidden");stayButton.textContent="Got it";});
 if(exitNotice)exitNotice.addEventListener("click",e=>{if(e.target===exitNotice)closeExitNotice();});
