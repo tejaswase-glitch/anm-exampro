@@ -1,4 +1,4 @@
-package com.anmexamp.ro;
+package com.anmexampro;
 
 import android.app.Activity;
 import android.app.AlertDialog;
