@@ -12,29 +12,41 @@ $("languageToggle").addEventListener("click",()=>{language=language==="en"?"mr":
 $("authForm").addEventListener("submit",async(e)=>{e.preventDefault();$("submitButton").disabled=true;$("message").textContent="Please wait…";try{const email=$("email").value.trim(),password=$("password").value;if(recoveryMode){const {error}=await supabase.auth.updateUser({password});if(error)throw error;recoveryMode=false;$("message").textContent="Password updated successfully. You can now log in with your new password.";$("password").value="";$("password").placeholder="Password";$("submitButton").textContent="Login";$("loginTab").classList.remove("hidden");$("signupTab").classList.remove("hidden");await supabase.auth.signOut();}else if(mode==="signup"){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:$("fullName").value.trim(),roll_number:$("rollNumber").value.trim()}}});if(error)throw error;$("message").textContent=data.session?"Registration successful. You can now use your account.":"Registration created. If email confirmation is enabled, confirm your email and then log in."; }else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await showDashboard(data.user);}}catch(err){$("message").textContent=err.message||"Something went wrong.";}finally{$("submitButton").disabled=false;}});
 async function showDashboard(user){
  $("authForm").classList.add("hidden");$("dashboard").classList.remove("hidden");
- const {data:profile,error}=await supabase.from("profiles").select("full_name,role,is_approved").eq("id",user.id).maybeSingle();
+ const {data:profile,error}=await supabase.from("profiles").select("full_name,role,is_approved,email").eq("id",user.id).maybeSingle();
  const isAdmin=!error&&profile?.role==="admin";
- document.body.classList.toggle("admin-mode",isAdmin);
- // Apply the admin-only shell directly as well as through CSS, so cached styles
- // cannot leave the public header/login/register panel visible.
+ const isStudent=!error&&profile?.role==="student";
+ const isDashboardRole=isAdmin||isStudent;
+ document.body.classList.toggle("admin-mode",isDashboardRole);
+ // Hide the public landing/login shell for both signed-in dashboard roles.
  for(const selector of [".topbar",".welcome","main.container > .auth-card:not(#dashboard)","footer"]){
-  document.querySelectorAll(selector).forEach(el=>el.style.setProperty("display",isAdmin?"none":"","important"));
+  document.querySelectorAll(selector).forEach(el=>el.style.setProperty("display",isDashboardRole?"none":"","important"));
  }
- if(isAdmin){
+ if(isDashboardRole){
   const main=document.querySelector("main.container");
   if(main){main.style.width="100%";main.style.maxWidth="none";main.style.margin="0 auto";main.style.padding="6px 6px 20px";}
   $("dashboard").style.setProperty("display","block","important");
  }
  if(error||!profile){$("dashboard").innerHTML="<h2>Account profile unavailable</h2><p>Please contact the administrator.</p><button class='primary' id='logout'>Logout</button>";}
  else if(profile.role==="admin"){renderAdminDashboard(user,profile);}
- else if(profile.role==="student"){renderStudentDashboard(user,profile);} else {$("dashboard").innerHTML="<h2>Welcome, "+escapeText(profile.full_name||"Teacher")+"</h2><p>Signed in as <strong>"+escapeText(profile.role)+"</strong>.</p><p>Teacher workspace is being prepared.</p><button class='primary' id='logout'>Logout</button>";}
+ else if(profile.role==="student"){renderStudentDashboard(user,profile);}
+ else {$("dashboard").innerHTML="<h2>Welcome, "+escapeText(profile.full_name||"Teacher")+"</h2><p>Signed in as <strong>"+escapeText(profile.role)+"</strong>.</p><p>Teacher workspace is being prepared.</p><button class='primary' id='logout'>Logout</button>";}
  const logout=$("logout");if(logout)logout.addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
 }
-
+function setStudentView(view){
+ const ids={home:"studentHome",tests:"studentTests",results:"studentResults",theory:"studentTheory",profile:"studentProfile"};
+ Object.entries(ids).forEach(([key,id])=>{const el=$(id);if(el)el.classList.toggle("hidden",key!==view);});
+ if(view==="tests")loadStudentAvailableTests();
+ if(view==="results")$("studentResults")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function renderStudentDashboard(user,profile){
  const key="anm-theory-draft-"+user.id;
- $("dashboard").innerHTML='<div class="student-head"><button class="menu-toggle" id="studentMenuToggle" type="button" aria-label="Open menu">☰</button><div><p class="admin-eyebrow">STUDENT WORKSPACE</p><h2>Welcome, '+escapeText(profile.full_name||"Student")+'</h2><p>Marathi and English theory writing practice</p></div><button class="logout-small" id="logout" type="button">Logout</button></div><section class="student-welcome-banner"><h2>Ready to learn and practise? 👋</h2><p>Choose your language and build confidence for your ANM exams.</p></section><div class="student-shortcuts"><a href="#theoryCard" class="shortcut-card shortcut-purple"><span>✍️</span><strong>Theory Writing</strong><small>Marathi & English</small></a><a href="#theoryCard" class="shortcut-card shortcut-blue"><span>📝</span><strong>Answer Practice</strong><small>5, 10 and 15 marks</small></a><a href="#theoryCard" class="shortcut-card shortcut-green"><span>🌐</span><strong>Language</strong><small>Choose Marathi / English</small></a></div><section class="theory-card" id="theoryCard"><div class="theory-top"><span class="theory-tag">THEORY WRITING PRACTICE</span><span class="saved-chip" id="draftSaved">Draft ready</span></div><label class="theory-label" for="theoryLanguage">Answer language</label><select id="theoryLanguage" class="theory-control"><option value="mr">मराठी</option><option value="en">English</option></select><label class="theory-label" for="theoryMarks">Question marks</label><select id="theoryMarks" class="theory-control"><option value="5">5 marks</option><option value="10">10 marks</option><option value="15">15 marks</option></select><div class="page-target" id="pageTarget"></div><label class="theory-label" for="theoryAnswer">Your answer / तुमचे उत्तर</label><textarea id="theoryAnswer" class="theory-answer" rows="12" placeholder="येथे तुमचे उत्तर मराठीत लिहा..."></textarea><div class="page-stats"><div><strong id="wordCount">0</strong><span>Words / शब्द</span></div><div><strong id="pageEstimate">0.0</strong><span>A4 pages / पाने</span></div><div><strong id="targetStatus">—</strong><span>Progress / प्रगती</span></div></div><p class="theory-note">A4 estimate: about 200 Marathi words or 250 English words per page.</p><p class="draft-note">Draft is saved on this device only. It is not submitted to your teacher yet.</p></section>';
- mountDashboardMenu("student");const answer=$("theoryAnswer"),marks=$("theoryMarks"),lang=$("theoryLanguage");
+ $("dashboard").innerHTML='<div class="admin-head admin-head-clean student-head-clean"><button class="menu-toggle admin-menu-toggle" id="studentMenuToggle" type="button" aria-label="Open student menu">⋮</button><div><p class="admin-eyebrow">ANM EXAMPRO · STUDENT</p><h2>My Dashboard</h2><p>Welcome, '+escapeText(profile.full_name||"Student")+'</p></div></div><section id="studentHome" class="admin-home"><div class="admin-overview-intro"><div><span class="admin-section-kicker">YOUR LEARNING</span><h3>Ready for your next test?</h3><p>Practice, track your attempts and improve your score.</p></div><span class="admin-live-dot">Student</span></div><div class="student-primary-action"><button type="button" id="newTestButton"><span>＋</span><strong>New Test</strong><small>Browse available mock tests</small></button></div><div class="admin-stat-grid student-stat-grid"><article class="admin-stat stat-subjects"><span>📝</span><small>Tests Given</small><strong id="studentTestsGiven">—</strong></article><article class="admin-stat stat-students"><span>🏆</span><small>My Score</small><strong id="studentMyScore">—</strong></article><article class="admin-stat stat-tests"><span>📚</span><small>Available Tests</small><strong id="studentAvailableCount">—</strong></article></div><section class="admin-panel student-summary-panel"><div class="admin-panel-heading"><div><h3>My learning summary</h3><p class="admin-help">Your activity and progress at a glance.</p></div></div><p id="studentSummaryText" class="student-summary-text">Loading your progress…</p></section><section class="admin-panel student-recent-panel"><div class="admin-panel-heading"><div><h3>Quick access</h3><p class="admin-help">Continue where you left off.</p></div></div><div class="admin-quick-grid student-quick-grid"><button type="button" data-student-action="tests">📝<span>New Test</span></button><button type="button" data-student-action="results">🏆<span>My Results</span></button><button type="button" data-student-action="theory">✍️<span>Theory Writing</span></button><button type="button" data-student-action="profile">👤<span>My Profile</span></button></div></section></section><section id="studentTests" class="hidden student-page-section"><div class="admin-page-title"><span class="admin-section-kicker">PRACTICE CENTRE</span><h3>Available Tests</h3><p>Mock tests published by your administrator.</p></div><section class="admin-panel"><div id="studentAvailableTests" class="student-available-list"><p>Loading available tests…</p></div></section></section><section id="studentResults" class="hidden student-page-section"><div class="admin-page-title"><span class="admin-section-kicker">YOUR PERFORMANCE</span><h3>My Results</h3><p>Your submitted tests and evaluated scores.</p></div><section class="admin-panel"><div id="studentResultDetails"><p>Loading your results…</p></div></section></section><section id="studentTheory" class="hidden student-page-section"><div class="admin-page-title"><span class="admin-section-kicker">WRITTEN PRACTICE</span><h3>Theory Writing</h3><p>Practice long answers in Marathi or English.</p></div><section class="theory-card" id="theoryCard"><div class="theory-top"><span class="theory-tag">THEORY WRITING PRACTICE</span><span class="saved-chip" id="draftSaved">Draft ready</span></div><label class="theory-label" for="theoryLanguage">Answer language</label><select id="theoryLanguage" class="theory-control"><option value="mr">मराठी</option><option value="en">English</option></select><label class="theory-label" for="theoryMarks">Question marks</label><select id="theoryMarks" class="theory-control"><option value="5">5 marks</option><option value="10">10 marks</option><option value="15">15 marks</option></select><div class="page-target" id="pageTarget"></div><label class="theory-label" for="theoryAnswer">Your answer / तुमचे उत्तर</label><textarea id="theoryAnswer" class="theory-answer" rows="12" placeholder="येथे तुमचे उत्तर मराठीत लिहा..."></textarea><div class="page-stats"><div><strong id="wordCount">0</strong><span>Words / शब्द</span></div><div><strong id="pageEstimate">0.0</strong><span>A4 pages / पाने</span></div><div><strong id="targetStatus">—</strong><span>Progress / प्रगती</span></div></div><p class="theory-note">A4 estimate: about 200 Marathi words or 250 English words per page.</p><p class="draft-note">Draft is saved on this device only. It is not submitted to your teacher yet.</p></section></section><section id="studentProfile" class="hidden student-page-section"><div class="admin-page-title"><span class="admin-section-kicker">ACCOUNT</span><h3>My Profile</h3></div><section class="admin-panel student-profile-card"><p><strong>Name:</strong> '+escapeText(profile.full_name||"Student")+'</p><p><strong>Email:</strong> '+escapeText(profile.email||user.email||"")+'</p><p><strong>Roll number:</strong> '+escapeText(profile.roll_number||"Not added")+'</p></section></section><button type="button" id="logoutBottom" class="student-logout-bottom">↪ Logout from ANM ExamPro</button>';
+ mountDashboardMenu("student");
+ $("newTestButton").addEventListener("click",()=>setStudentView("tests"));
+ document.querySelectorAll("[data-student-action]").forEach(btn=>btn.addEventListener("click",()=>setStudentView(btn.dataset.studentAction)));
+ $("logoutBottom").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
+ loadStudentOverview(user);
+ const answer=$("theoryAnswer"),marks=$("theoryMarks"),lang=$("theoryLanguage");
  try{answer.value=localStorage.getItem(key)||"";}catch(e){}
  function refresh(){
   const words=answer.value.trim()?answer.value.trim().split(/\s+/u).length:0;
@@ -53,6 +65,34 @@ function renderStudentDashboard(user,profile){
  marks.addEventListener("change",refresh);
  lang.addEventListener("change",()=>{answer.placeholder=lang.value==="mr"?"येथे तुमचे उत्तर मराठीत लिहा...":"Type your answer in English here...";refresh();});
  refresh();
+}
+async function loadStudentOverview(user){
+ const [attempts,available]=await Promise.all([
+  supabase.from("exam_attempts").select("id,final_marks,status").eq("student_id",user.id).neq("status","in_progress"),
+  supabase.from("exams").select("id").eq("status","published")
+ ]);
+ const attemptRows=attempts.data||[];
+ const scored=attemptRows.filter(x=>x.final_marks!==null&&x.final_marks!==undefined);
+ const average=scored.length?scored.reduce((sum,x)=>sum+Number(x.final_marks),0)/scored.length:null;
+ $("studentTestsGiven").textContent=attempts.error?"—":attemptRows.length;
+ $("studentMyScore").textContent=attempts.error?"—":average===null?"—":average.toFixed(1);
+ $("studentAvailableCount").textContent=available.error?"—":(available.data||[]).length;
+ $("studentSummaryText").textContent=attempts.error?"Your test history is not available yet.":attemptRows.length?("You have submitted "+attemptRows.length+" test attempt(s). "+(scored.length?"Your average evaluated score is "+average.toFixed(1)+".":"Your submitted answers are awaiting evaluation.")):"You have not submitted any tests yet. Start with a new test when one is published.";
+ loadStudentResults(user);
+}
+async function loadStudentAvailableTests(){
+ const host=$("studentAvailableTests");if(!host)return;
+ const {data,error}=await supabase.from("exams").select("id,title,description,duration_minutes,total_marks,subjects(name_en,name_mr)").eq("status","published").order("created_at",{ascending:false});
+ if(error){host.innerHTML="<p class='admin-error'>Available tests could not be loaded: "+escapeText(error.message)+"</p>";return;}
+ if(!data?.length){host.innerHTML="<div class='student-empty-state'><span>📘</span><strong>No tests published yet</strong><p>Your administrator has not published a mock test. Please check again later.</p></div>";return;}
+ host.innerHTML=data.map(ex=>'<article class="student-test-list-card"><div><span class="student-test-subject">'+escapeText(ex.subjects?.name_en||ex.subjects?.name_mr||"ANM Practice")+'</span><h4>'+escapeText(ex.title)+'</h4><p>'+escapeText(ex.description||"Practice this mock test and check your preparation.")+'</p></div><div class="student-test-meta-row"><span>⏱ '+Number(ex.duration_minutes||0)+' min</span><span>🏅 '+Number(ex.total_marks||0)+' marks</span></div></article>').join("");
+}
+async function loadStudentResults(user){
+ const host=$("studentResultDetails");if(!host)return;
+ const {data,error}=await supabase.from("exam_attempts").select("id,status,final_marks,submitted_at,exams(title,total_marks)").eq("student_id",user.id).neq("status","in_progress").order("submitted_at",{ascending:false});
+ if(error){host.innerHTML="<p class='admin-error'>Your results could not be loaded: "+escapeText(error.message)+"</p>";return;}
+ if(!data?.length){host.innerHTML="<p class='empty-state'>No submitted tests yet. Your results will appear here after you submit a test.</p>";return;}
+ host.innerHTML=data.map(a=>'<div class="student-result-row"><div><strong>'+escapeText(a.exams?.title||"Mock test")+'</strong><small>'+escapeText(a.status||"Submitted")+' · '+(a.submitted_at?new Date(a.submitted_at).toLocaleDateString():"Date unavailable")+'</small></div><strong class="student-result-score">'+(a.final_marks===null||a.final_marks===undefined?"Awaiting evaluation":Number(a.final_marks).toFixed(1)+" / "+Number(a.exams?.total_marks||0))+'</strong></div>').join("");
 }
 
 let adminUser=null,selectedSubject=null,selectedExam=null;
@@ -281,12 +321,12 @@ async function saveQuestion(e){
 }
 function mountDashboardMenu(role){
  const dashboard=$("dashboard");if(!dashboard||$("examproDrawer"))return;
- const links=role==="admin"?[["🏠","Dashboard","home"],["👩‍🎓","Student accounts","students"],["📚","Subjects & mock tests","tools"],["❓","Add MCQ test","mcq"],["✍️","Add theory test","theory"],["🧩","Add mixed test","mixed"]]:[["🏠","Dashboard","home"],["✍️","Theory Writing","theory"],["🌐","Language Practice","language"],["👤","My Profile","profile"]];
+ const links=role==="admin"?[["🏠","Dashboard","home"],["👩‍🎓","Student accounts","students"],["📚","Subjects & mock tests","tools"],["❓","Add MCQ test","mcq"],["✍️","Add theory test","theory"],["🧩","Add mixed test","mixed"]]:[["🏠","Dashboard","home"],["📝","New Test","tests"],["🏆","My Results","results"],["✍️","Theory Writing","theory"],["🌐","Language Practice","theory"],["👤","My Profile","profile"]];
  const drawer=document.createElement("aside");drawer.id="examproDrawer";drawer.className="exampro-drawer hidden";drawer.innerHTML="<div class=\"drawer-brand\"><span>✚</span><strong>ANM ExamPro</strong></div>"+links.map((x,i)=>"<button type=\"button\" class=\"drawer-link drawer-tone-"+i+"\" data-drawer-view=\""+x[2]+"\"><span>"+x[0]+"</span>"+x[1]+"</button>").join("")+"<button type=\"button\" class=\"drawer-logout\" id=\"drawerLogout\">↪ Logout</button>";
  const shade=document.createElement("div");shade.className="drawer-shade hidden";shade.id="drawerShade";dashboard.prepend(shade);dashboard.prepend(drawer);
  const toggle=$(role==="admin"?"adminMenuToggle":"studentMenuToggle");const close=()=>{drawer.classList.add("hidden");shade.classList.add("hidden");};
  toggle?.addEventListener("click",()=>{drawer.classList.remove("hidden");shade.classList.remove("hidden");});shade.addEventListener("click",close);
- drawer.querySelectorAll("[data-drawer-view]").forEach(btn=>btn.addEventListener("click",()=>{const v=btn.dataset.drawerView;if(role==="admin")setAdminView(["mcq","theory","mixed"].includes(v)?"tools":v,v==="theory"?"theory":v==="mixed"?"both":"mcq");else if(v==="theory"||v==="language")document.getElementById("theoryCard")?.scrollIntoView({behavior:"smooth"});close();}));
+ drawer.querySelectorAll("[data-drawer-view]").forEach(btn=>btn.addEventListener("click",()=>{const v=btn.dataset.drawerView;if(role==="admin")setAdminView(["mcq","theory","mixed"].includes(v)?"tools":v,v==="theory"?"theory":v==="mixed"?"both":"mcq");else setStudentView(v==="language"?"theory":v);close();}));
  $("drawerLogout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
 }
 function escapeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
