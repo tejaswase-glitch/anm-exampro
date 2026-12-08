@@ -145,7 +145,7 @@ async function loadExamQuestions(){
  const {data,error}=await supabase.from("exam_questions").select("id,marks,question_order,questions(question_type,question_en,question_mr,correct_option)").eq("exam_id",selectedExam).order("question_order");
  if(error){list.innerHTML="<p class='admin-error'>Could not load questions: "+escapeText(error.message)+"</p>";return;}
  if(!data.length){list.innerHTML="<p class='empty-state'>No questions added yet.</p>";return;}
- list.innerHTML=data.map((item,index)=>'<div class="question-preview"><strong>Q'+(index+1)+'. '+escapeText(item.questions?.question_en||"Question")+'</strong><small>'+escapeText(item.questions?.question_mr||"")+' · '+Number(item.marks)+' mark(s) · Correct option '+(Number(item.questions?.correct_option)+1)+'</small></div>').join("");
+ list.innerHTML=data.map((item,index)=>'<div class="question-preview"><strong>Q'+(index+1)+'. '+escapeText(item.questions?.question_en||"Question")+'</strong><small>'+escapeText(item.questions?.question_mr||"")+' · '+Number(item.marks)+' mark(s) · '+(item.questions?.question_type==="theory"?"Written theory":"MCQ · Correct option "+(Number(item.questions?.correct_option)+1))+'</small></div>').join("");
 }
 
 let bulkParsedQuestions=[];
