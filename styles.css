@@ -325,3 +325,43 @@ body.admin-mode .admin-head-clean .admin-eyebrow{font-size:13px!important}
 body.admin-mode .admin-head-clean p{font-size:17px}
 body.admin-mode .admin-overview-intro h3{font-size:clamp(28px,4vw,36px)}
 @media(max-width:520px){body.admin-mode main.container{padding:6px 6px 20px}body.admin-mode #dashboard{padding:15px;border-radius:20px}body.admin-mode .admin-head-clean{min-height:122px;padding:20px 15px}body.admin-mode .admin-head-clean h2{font-size:32px}body.admin-mode .admin-head-clean p{font-size:15px}}
+
+
+/* Expanded student workspace mirrors the clean admin dashboard shell. */
+.student-head-clean{background:linear-gradient(115deg,#321064,#6840b5 58%,#4e46ed);color:#fff}
+.student-head-clean .admin-eyebrow{color:#e7d9ff}
+.student-head-clean h2{color:#fff}
+.student-head-clean p{color:#eee5ff}
+.student-primary-action button{display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:13px;width:100%;min-height:100px;padding:18px;border:0;border-radius:20px;background:linear-gradient(110deg,#4e46ed,#8b5be0);color:#fff;text-align:left;box-shadow:0 10px 24px #4e46ed35}
+.student-primary-action button>span{grid-row:1/3;display:grid;width:48px;height:48px;place-items:center;border-radius:15px;background:#ffffff25;font-size:30px}
+.student-primary-action button strong{font-size:21px;line-height:1.2}
+.student-primary-action button small{color:#eee7ff;font-size:12px}
+.student-stat-grid .admin-stat{min-height:118px}
+.student-summary-text{margin:12px 0 2px;color:#655879;font-size:14px;line-height:1.65}
+.student-quick-grid button{min-height:72px}
+.student-page-section{display:grid;gap:14px}
+.student-available-list{display:grid;gap:11px}
+.student-test-list-card{padding:16px;border:1px solid #e4d8f4;border-radius:16px;background:linear-gradient(145deg,#fff,#faf7ff)}
+.student-test-list-card h4{margin:6px 0;color:#321064;font-size:18px}
+.student-test-list-card p{margin:5px 0 12px;color:#756887;font-size:13px;line-height:1.5}
+.student-test-subject{color:#8b5be0;font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+.student-test-meta-row{display:flex;flex-wrap:wrap;gap:8px}
+.student-test-meta-row span{padding:7px 10px;border-radius:10px;background:#f0e8ff;color:#5930a8;font-size:11px;font-weight:800}
+.student-empty-state{display:grid;justify-items:center;gap:8px;padding:28px 16px;text-align:center}
+.student-empty-state>span{font-size:36px}
+.student-empty-state strong{color:#321064;font-size:17px}
+.student-empty-state p{max-width:300px;margin:0;color:#756887;font-size:13px;line-height:1.5}
+.student-result-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px;border-bottom:1px solid #eee8f5}
+.student-result-row:last-child{border-bottom:0}
+.student-result-row>div{display:grid;gap:5px;min-width:0}
+.student-result-row>div strong{color:#321064;font-size:14px}
+.student-result-row small{color:#82758f;font-size:11px}
+.student-result-score{color:#5930a8;font-size:13px;text-align:right}
+.student-profile-card p{padding:8px 0;border-bottom:1px solid #eee8f5;color:#5e526f;font-size:14px;overflow-wrap:anywhere}
+.student-profile-card p:last-child{border:0}
+.student-logout-bottom{display:block;width:100%;min-height:56px;margin:18px 0 5px;padding:12px;border:1px solid #f2c2cb;border-radius:15px;background:linear-gradient(110deg,#fff0f2,#fff);color:#bd334b;font-size:15px;font-weight:900;box-shadow:0 6px 15px #b4233610}
+@media(max-width:520px){
+ .student-primary-action button{min-height:92px;padding:15px}
+ .student-primary-action button strong{font-size:19px}
+ .student-stat-grid .admin-stat{min-height:108px}
+}
