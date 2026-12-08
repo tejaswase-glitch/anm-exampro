@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.anmexamp.ro'
+    namespace 'com.anmexampro'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.anmexamp.ro'
+        applicationId 'com.anmexampro'
         minSdk 23
         targetSdk 35
         versionCode 1
