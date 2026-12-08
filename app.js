@@ -13,3 +13,18 @@ $("authForm").addEventListener("submit",async(e)=>{e.preventDefault();$("submitB
 async function showDashboard(user){$("authForm").classList.add("hidden");$("dashboard").classList.remove("hidden");const {data:profile,error}=await supabase.from("profiles").select("full_name,role,is_approved").eq("id",user.id).maybeSingle();if(error||!profile){$("dashboard").innerHTML="<h2>Account profile unavailable</h2><p>Please contact the administrator.</p><button class='primary' id='logout'>Logout</button>";}else{$("dashboard").innerHTML="<h2>Welcome, "+escapeText(profile.full_name||"Learner")+"</h2><p>Signed in as <strong>"+escapeText(profile.role)+"</strong>.</p>"+(profile.role==="admin"?"<p>Administrator access detected. Admin dashboard modules are being prepared.</p>":profile.role==="teacher"?"<p>Teacher workspace is being prepared.</p>":"<p>Your student account is active. Exam and practice features are being prepared.</p>")+"<button class='primary' id='logout'>Logout</button>";}$("logout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});}
 function escapeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 supabase.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
+
+
+/* Mobile back navigation. Supabase keeps the session until explicit logout. */
+const exitNotice=document.getElementById("exitNotice");
+const stayButton=document.getElementById("stayInApp");
+const exitButton=document.getElementById("confirmExit");
+let exitNoticeOpen=false;
+function openExitNotice(){if(!exitNotice)return;exitNoticeOpen=true;exitNotice.classList.remove("hidden");exitNotice.setAttribute("aria-hidden","false");document.body.classList.add("modal-open");}
+function closeExitNotice(){if(!exitNotice)return;exitNoticeOpen=false;exitNotice.classList.add("hidden");exitNotice.setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");}
+if(stayButton)stayButton.addEventListener("click",closeExitNotice);
+if(exitButton)exitButton.addEventListener("click",()=>{closeExitNotice();if(window.Android&&typeof window.Android.exitApp==="function"){window.Android.exitApp();}else{$("message").textContent="To close ANM ExamPro, use your phone's app switcher.";window.close();}});
+if(exitNotice)exitNotice.addEventListener("click",e=>{if(e.target===exitNotice)closeExitNotice();});
+history.pushState({anmExamPro:true},"","#app");
+window.addEventListener("popstate",()=>{if(exitNoticeOpen)closeExitNotice();else openExitNotice();history.pushState({anmExamPro:true},"","#app");});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&exitNoticeOpen)closeExitNotice();});
